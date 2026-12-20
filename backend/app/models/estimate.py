@@ -67,6 +67,8 @@ class Plan(Base):
     updated_at = Column(DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False)
 
     user = relationship("User", back_populates="plans")
+    facility = relationship("Facility")
+    service = relationship("Service")
     tasks = relationship("PlanTask", back_populates="plan", cascade="all, delete-orphan")
     bill_audits = relationship("BillAudit", back_populates="plan", cascade="all, delete-orphan")
 

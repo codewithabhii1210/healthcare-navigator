@@ -1,12 +1,26 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { LanguageProvider } from './i18n/LanguageContext';
 import { AuthProvider, useAuth } from './lib/AuthContext';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { Login } from './pages/patient/Login';
-import { Stethoscope, FileText, Search, AlertCircle } from 'lucide-react';
+import { Discovery } from './pages/patient/Discovery';
+import { PlanTracker } from './pages/patient/PlanTracker';
+import {
+  Stethoscope,
+  FileText,
+  Search,
+  AlertCircle,
+  Home,
+  Compass,
+  CalendarCheck,
+} from 'lucide-react';
 
-const PatientHome: React.FC = () => {
+interface PatientHomeProps {
+  onNavigate: (view: string) => void;
+}
+
+const PatientHome: React.FC<PatientHomeProps> = ({ onNavigate }) => {
   const { user, isGuest } = useAuth();
 
   return (
@@ -33,7 +47,10 @@ const PatientHome: React.FC = () => {
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* Entry 1 */}
-          <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:border-teal-500 hover:shadow-md transition cursor-pointer flex flex-col justify-between">
+          <div
+            onClick={() => onNavigate('discovery')}
+            className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:border-teal-500 hover:shadow-md transition cursor-pointer flex flex-col justify-between"
+          >
             <div className="space-y-3">
               <div className="w-12 h-12 rounded-xl bg-teal-50 flex items-center justify-center text-teal-600">
                 <Stethoscope className="w-6 h-6" />
@@ -51,7 +68,10 @@ const PatientHome: React.FC = () => {
           </div>
 
           {/* Entry 2 */}
-          <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:border-teal-500 hover:shadow-md transition cursor-pointer flex flex-col justify-between">
+          <div
+            onClick={() => onNavigate('discovery')}
+            className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:border-teal-500 hover:shadow-md transition cursor-pointer flex flex-col justify-between"
+          >
             <div className="space-y-3">
               <div className="w-12 h-12 rounded-xl bg-sky-50 flex items-center justify-center text-sky-600">
                 <FileText className="w-6 h-6" />
@@ -69,7 +89,10 @@ const PatientHome: React.FC = () => {
           </div>
 
           {/* Entry 3 */}
-          <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:border-teal-500 hover:shadow-md transition cursor-pointer flex flex-col justify-between">
+          <div
+            onClick={() => onNavigate('discovery')}
+            className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:border-teal-500 hover:shadow-md transition cursor-pointer flex flex-col justify-between"
+          >
             <div className="space-y-3">
               <div className="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600">
                 <Search className="w-6 h-6" />
@@ -119,14 +142,92 @@ const PatientHome: React.FC = () => {
   );
 };
 
+const NavigationBar: React.FC<{
+  currentView: string;
+  onNavigate: (view: string) => void;
+  activeCaseId: string | null;
+}> = ({ currentView, onNavigate, activeCaseId }) => {
+  return (
+    <nav className="bg-white border-b border-slate-200">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center space-x-1 sm:space-x-4 h-12">
+        <button
+          onClick={() => onNavigate('home')}
+          className={`touch-target flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition ${
+            currentView === 'home'
+              ? 'text-teal-700 bg-teal-50 border border-teal-200'
+              : 'text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          <Home className="w-4 h-4" />
+          <span>Home</span>
+        </button>
+
+        <button
+          onClick={() => onNavigate('discovery')}
+          className={`touch-target flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition ${
+            currentView === 'discovery'
+              ? 'text-teal-700 bg-teal-50 border border-teal-200'
+              : 'text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          <Compass className="w-4 h-4" />
+          <span>Find Care</span>
+        </button>
+
+        {activeCaseId && (
+          <button
+            onClick={() => onNavigate('plan')}
+            className={`touch-target flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition ${
+              currentView === 'plan'
+                ? 'text-teal-700 bg-teal-50 border border-teal-200'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <CalendarCheck className="w-4 h-4" />
+            <span>My Plan</span>
+          </button>
+        )}
+      </div>
+    </nav>
+  );
+};
+
 const MainContent: React.FC = () => {
   const { user, isGuest } = useAuth();
+  const [currentView, setCurrentView] = useState('home');
+  const [activeCaseId, setActiveCaseId] = useState<string | null>(() => {
+    return localStorage.getItem('hcn_active_case_id');
+  });
 
   if (!user && !isGuest) {
     return <Login />;
   }
 
-  return <PatientHome />;
+  const handleSelectPlan = (caseId: string) => {
+    setActiveCaseId(caseId);
+    localStorage.setItem('hcn_active_case_id', caseId);
+    setCurrentView('plan');
+  };
+
+  return (
+    <div>
+      <NavigationBar
+        currentView={currentView}
+        onNavigate={setCurrentView}
+        activeCaseId={activeCaseId}
+      />
+      {currentView === 'home' && <PatientHome onNavigate={setCurrentView} />}
+      {currentView === 'discovery' && (
+        <Discovery onSelectPlan={handleSelectPlan} />
+      )}
+      {currentView === 'plan' && activeCaseId && (
+        <PlanTracker
+          caseId={activeCaseId}
+          onBackToSearch={() => setCurrentView('discovery')}
+        />
+      )}
+    </div>
+  );
 };
 
 export const App: React.FC = () => {

@@ -165,7 +165,7 @@ def import_osm_facilities(db: Session, force_snapshot: bool = False) -> Dict[str
                 phone=phone,
                 emergency_capable=emergency,
                 capabilities=capabilities,
-                affiliations=["pmjay", "cghs"] if "aiims" in norm_name or "hamidia" in norm_name or "bansal" in norm_name else [],
+                affiliations=["pmjay", "cghs"] if any(k in norm_name for k in ("aiims", "hamidia", "bansal", "chirayu")) else [],
                 source_id=source.id,
                 verified=True,
             )

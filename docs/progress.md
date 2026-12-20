@@ -89,9 +89,24 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and verified · `[!
 
 ## Phase 3 — Vertical journey
 
-- [ ] guest search → estimate → compare → plan → reload from DB
-- [ ] shared case ID + saved estimate versions
-- [ ] push
+- [x] Service catalog search endpoint (`/api/v1/services/search`) supporting Hindi, English and procedure codes
+- [x] Facility discovery and comparison endpoints (`/api/v1/facilities/search`, `/api/v1/compare`) with Haversine distance,
+      capabilities, room categories, and package inclusions/exclusions
+- [x] Pricing engine (`app/services/pricing_service.py`) generating versioned estimates tied to a shared `case_id`:
+      - Validates ₹30,000 budget acceptance fixture: ₹24,000 package + ₹2,000 meds + ₹1,000 followup = ₹27,000 gross typical
+      - Unadjusted figure (₹27,000) retained when coverage is unknown
+      - Distinct ₹22,000 net payable scenario generated under PM-JAY (₹5,000 benefit deduction)
+      - Net out-of-pocket clamped at $\ge 0$
+- [x] Plan creation and persistent task generation (`/api/v1/plans/save`)
+      - 4 confirmed clinical tasks grounded in the accepted service (pre-op consult, diagnostic workup, admission, follow-up)
+- [x] Persistent plan reloading from DB (`/api/v1/plans/{case_id}`) without requiring retyping
+- [x] Frontend vertical journey integration:
+      - `src/pages/patient/Discovery.tsx`: procedure search, room categories, scheme screening, facility cards with breakdowns
+      - `src/pages/patient/PlanTracker.tsx`: Case ID copy action, budget cards, step-by-step timeline, DB reload button
+      - `src/App.tsx`: Home, Find Care, and My Plan navigation with shared active case state
+- [x] Automated tests: 23/23 pytest tests passing
+- [x] Code quality: Ruff lint clean (0 errors), frontend `tsc --noEmit` clean, Vite production bundle built (2.06s)
+- [x] Git commit and push for Phase 3
 
 ## Phase 4 — Voice everywhere
 

@@ -1,7 +1,5 @@
 import pytest
-import requests
-from app.core.config import settings
-from imports.osm_importer import fetch_live_osm_data, OVERPASS_MIRRORS
+from imports.osm_importer import fetch_live_osm_data
 
 
 @pytest.mark.live
