@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SwasthyaSahayak — 6-Slide Presentation</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0f172a; color: #1e293b; display: flex; flex-direction: column; align-items: center; padding: 40px 20px; }
+    .slide { background: #ffffff; width: 100%; max-width: 960px; min-height: 540px; border-radius: 16px; padding: 48px; margin-bottom: 40px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.3); display: flex; flex-direction: column; justify-content: space-between; }
+    .badge { display: inline-block; padding: 4px 12px; background: #ccfbf1; color: #0f766e; font-size: 12px; font-weight: 700; border-radius: 9999px; text-transform: uppercase; margin-bottom: 12px; }
+    h1 { font-size: 32px; font-weight: 800; color: #0f172a; line-height: 1.2; }
+    h2 { font-size: 24px; font-weight: 700; color: #0f172a; margin-bottom: 8px; }
+    p.subtitle { font-size: 15px; color: #0d9488; font-weight: 600; margin-bottom: 24px; }
+    .content { font-size: 14px; line-height: 1.7; color: #334155; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 16px; }
+    .card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; }
+    .card h3 { font-size: 14px; font-weight: 700; color: #0f172a; margin-bottom: 6px; }
+    .card p { font-size: 12px; color: #475569; }
+    .metric { background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 12px; padding: 16px; text-align: center; }
+    .metric .val { font-size: 28px; font-weight: 800; color: #0d9488; }
+    .metric .lbl { font-size: 12px; font-weight: 600; color: #134e4a; }
+    footer { font-size: 11px; color: #94a3b8; display: flex; justify-content: space-between; border-top: 1px solid #e2e8f0; padding-top: 16px; margin-top: 24px; }
+  </style>
+</head>
+<body>
+
+  <!-- Slide 1 -->
+  <div class="slide">
+    <div>
+      <span class="badge">Slide 1 / 6 · Problem Statement</span>
+      <h1>SwasthyaSahayak | स्वास्थ्य सहायक</h1>
+      <p class="subtitle">AI-Powered Healthcare Navigator & Medical Cost Optimizer for Tier 2/3 Indian Cities</p>
+      <div class="content">
+        <div class="card" style="background: #fff1f2; border-color: #fecdd3;">
+          <h3 style="color: #be123c;">The Healthcare Opacity Crisis in Indian Cities</h3>
+          <p style="color: #881337;">In Tier 2 and Tier 3 cities like Bhopal, patients and family members asking <strong>"Where can I get this service, what could I actually pay, and what should I do next?"</strong> face confusing hospital rate sheets, fragmented availability, language barriers, and catastrophic out-of-pocket bill inflation.</p>
+        </div>
+      </div>
+    </div>
+    <footer>
+      <span>Lead Full-Stack Hackathon Submission</span>
+      <span>Target Region: Bhopal, Madhya Pradesh</span>
+    </footer>
+  </div>
+
+  <!-- Slide 2 -->
+  <div class="slide">
+    <div>
+      <span class="badge">Slide 2 / 6 · The Connected Journey</span>
+      <h2>One Single Connected Journey</h2>
+      <p class="subtitle">Discovery &rarr; Estimate &rarr; Comparison &rarr; Plan &rarr; Expense Tracking &rarr; Bill Audit</p>
+      <div class="grid">
+        <div class="card">
+          <h3>1. Three Starting Portals</h3>
+          <p>Describe symptoms with voice, upload prescriptions with local OCR, or search procedures directly (e.g. Knee Replacement, Cataract, MRI).</p>
+        </div>
+        <div class="card">
+          <h3>2. Integer-Paise Cost Engine</h3>
+          <p>Verified Bhopal hospital tariffs (AIIMS, Chirayu, Bansal, Narmada Trauma) with itemized packages, medicines, and room tiers.</p>
+        </div>
+        <div class="card">
+          <h3>3. Scheme Screening (M6)</h3>
+          <p>Official rules engine for PM-JAY and CGHS Bhopal. Capped benefits, clamped at &ge; 0; unverified coverage retains unadjusted gross cost.</p>
+        </div>
+        <div class="card">
+          <h3>4. Saved Journey & Bill Audit</h3>
+          <p>Shared Case ID, 4 confirmed clinical tasks, DB persistence, and discharge bill audit flagging duplicate lines with billing desk questions.</p>
+        </div>
+      </div>
+    </div>
+    <footer>
+      <span>Case ID Continuity & Versioned Estimates</span>
+      <span>Preserves Accepted Estimates</span>
+    </footer>
+  </div>
+
+  <!-- Slide 3 -->
+  <div class="slide">
+    <div>
+      <span class="badge">Slide 3 / 6 · Technical Innovations</span>
+      <h2>Core Engineering Breakthroughs</h2>
+      <p class="subtitle">Accessibility, Local Intelligence, and Trust Without External Dependencies</p>
+      <div class="grid">
+        <div class="card">
+          <h3>Site-Wide Voice (<VoiceField>)</h3>
+          <p>Single-field mutex (only 1 listener active across site). Spoken amount normalizer ("तीस हज़ार रुपये" &rarr; ₹30,000), preserves leading zeros, strictly excludes passwords.</p>
+        </div>
+        <div class="card">
+          <h3>Zero Paid Key Architecture</h3>
+          <p>Pure-NumPy bilingual intent/specialty classifier (Hindi & English), pypdfium2 text extractor with snippet provenance, and extractive clinical summarizer.</p>
+        </div>
+        <div class="card">
+          <h3>Emergency Escalation Bypass</h3>
+          <p>Emergency symptom queries (chest pain, trauma, unconsciousness) immediately bypass routine planning with verified 112 / 108 ambulance actions.</p>
+        </div>
+        <div class="card">
+          <h3>Automated Reliability Scanner</h3>
+          <p>Detects implausible price inversions, zero prices, and contradictory facility claims. Admin review queue excludes rejected records immediately.</p>
+        </div>
+      </div>
+    </div>
+    <footer>
+      <span>Bilingual hi-IN / en-IN</span>
+      <span>100% Offline Capable</span>
+    </footer>
+  </div>
+
+  <!-- Slide 4 -->
+  <div class="slide">
+    <div>
+      <span class="badge">Slide 4 / 6 · Architecture & Tech Stack</span>
+      <h2>Modular Monolith Architecture</h2>
+      <p class="subtitle">Engineered for Reliability, Privacy, and High Throughput</p>
+      <div class="grid">
+        <div class="card">
+          <h3>Frontend PWA</h3>
+          <p>React 19, TypeScript, Vite, Tailwind CSS. Touch targets &ge; 44x44px. OpenStreetMap spatial index with resilient list fallback.</p>
+        </div>
+        <div class="card">
+          <h3>Backend REST API</h3>
+          <p>FastAPI, Pydantic V2, Python 3.14. Session auth with HTTP-only cookies, double-submit CSRF protection, sliding window rate limiter.</p>
+        </div>
+        <div class="card">
+          <h3>Database & Migrations</h3>
+          <p>PostgreSQL 17 / SQLite with SQLAlchemy 2.0 and Alembic. 17 relational tables with owner-level tenant isolation.</p>
+        </div>
+        <div class="card">
+          <h3>Real Data Importers</h3>
+          <p>Repeatable idempotent importers: OpenStreetMap Overpass (Bhopal bounding box), PM-JAY & CGHS scheme rules, provider published tariffs.</p>
+        </div>
+      </div>
+    </div>
+    <footer>
+      <span>Docker Compose canonical</span>
+      <span>Strict Privacy Boundaries</span>
+    </footer>
+  </div>
+
+  <!-- Slide 5 -->
+  <div class="slide">
+    <div>
+      <span class="badge">Slide 5 / 6 · Measured Results</span>
+      <h2>Measured Results & Verification Evidence</h2>
+      <p class="subtitle">Rigorous Automated Testing on Real Bhopal Tariffs</p>
+      <div class="grid" style="grid-template-columns: 1fr 1fr 1fr; margin-bottom: 16px;">
+        <div class="metric">
+          <div class="val">47 / 47</div>
+          <div class="lbl">Pytest Unit & API Tests Passing</div>
+        </div>
+        <div class="metric">
+          <div class="val">₹54,899</div>
+          <div class="lbl">ML Model MAE (GroupKFold)</div>
+        </div>
+        <div class="metric">
+          <div class="val">₹55,932</div>
+          <div class="lbl">Median Baseline MAE (Beaten by ML)</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Acceptance Test Fixture (Deterministic Verification)</h3>
+        <p>₹30,000 budget with ₹24,000 base package + ₹2,000 meds + ₹1,000 followup = ₹27,000 gross typical. Coverage unknown retains ₹27,000. PM-JAY yields separate ₹22,000 scenario. Actual ₹29,000 gross bill correctly compared to gross estimate (₹2,000 variance, never comparing gross to net).</p>
+      </div>
+    </div>
+    <footer>
+      <span>Zero Lint Errors (Ruff Clean)</span>
+      <span>TypeScript Clean (tsc --noEmit)</span>
+    </footer>
+  </div>
+
+  <!-- Slide 6 -->
+  <div class="slide">
+    <div>
+      <span class="badge">Slide 6 / 6 · Scalability & Future Roadmap</span>
+      <h2>Scalability & Future Roadmap</h2>
+      <p class="subtitle">From Bhopal Prototype to National Tier 2/3 Impact</p>
+      <div class="grid">
+        <div class="card">
+          <h3>District-by-District Replication</h3>
+          <p>The modular importer architecture allows rapid onboarding of any Tier 2/3 city by providing geographic bounding boxes and local tariff schedules.</p>
+        </div>
+        <div class="card">
+          <h3>ABDM (Ayushman Bharat Digital Mission)</h3>
+          <p>Integration with ABHA health accounts for consent-based health record sharing and automated electronic discharge summary extraction.</p>
+        </div>
+        <div class="card">
+          <h3>Native Mobile App Client</h3>
+          <p>Documented REST API ready for reuse with React Native or Flutter without altering business logic or database schemas.</p>
+        </div>
+        <div class="card">
+          <h3>Offline Voice Kiosks</h3>
+          <p>Deploying lightweight on-device Vosk models for rural Common Service Center (CSC) kiosks with intermittent internet connectivity.</p>
+        </div>
+      </div>
+    </div>
+    <footer>
+      <span>Built for Indian Healthcare Hackathon</span>
+      <span>SwasthyaSahayak 2026</span>
+    </footer>
+  </div>
+
+</body>
+</html>
