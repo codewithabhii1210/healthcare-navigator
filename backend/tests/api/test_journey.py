@@ -12,6 +12,15 @@ def setup_journey_data(db_session):
     import_provider_tariffs(db_session)
 
 
+def test_public_facility_directory(client):
+    # Unauthenticated / guest access to facility directory
+    res = client.get("/api/v1/facilities?verified_only=true")
+    assert res.status_code == 200
+    facilities = res.json()
+    assert len(facilities) >= 1
+    assert all(f["verified"] is True for f in facilities)
+
+
 def test_vertical_journey_service_search(client):
     # Search for knee
     res = client.get("/api/v1/services/search?q=knee")

@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { useLanguage } from '../../i18n/LanguageContext';
+import { fmt } from '../../i18n/translations';
 import { apiRequest } from '../../lib/api';
 import {
   Building2,
@@ -48,6 +50,7 @@ function computeDistanceKm(lat1: number, lon1: number, lat2: number, lon2: numbe
 }
 
 export const NearbyCare: React.FC<NearbyCareProps> = ({ initialEmergency = false }) => {
+  const { t } = useLanguage();
   const [facilities, setFacilities] = useState<Facility[]>([]);
   const [loading, setLoading] = useState(true);
   const [emergencyMode, setEmergencyMode] = useState(initialEmergency);
@@ -58,7 +61,7 @@ export const NearbyCare: React.FC<NearbyCareProps> = ({ initialEmergency = false
   useEffect(() => {
     async function loadFacilities() {
       setLoading(true);
-      const res = await apiRequest<Facility[]>('/api/v1/admin/facilities?verified_only=true');
+      const res = await apiRequest<Facility[]>('/api/v1/facilities?verified_only=true');
       if (res.data) {
         setFacilities(res.data);
       }
@@ -108,10 +111,10 @@ export const NearbyCare: React.FC<NearbyCareProps> = ({ initialEmergency = false
               </div>
               <div>
                 <span className="text-xs font-bold uppercase tracking-wider text-rose-700">
-                  CRITICAL CARE ESCALATION / 24x7 आपातकालीन सहायता
+                  {t.critical_escalation}
                 </span>
                 <h2 className="text-2xl font-black text-rose-950 mt-0.5">
-                  Emergency Hospitals & Trauma Centers
+                  {t.emergency_hospitals}
                 </h2>
               </div>
             </div>
@@ -120,12 +123,12 @@ export const NearbyCare: React.FC<NearbyCareProps> = ({ initialEmergency = false
               onClick={() => setEmergencyMode(false)}
               className="touch-target px-3 py-1.5 bg-white border border-rose-200 text-rose-800 rounded-lg text-xs font-semibold hover:bg-rose-100 transition"
             >
-              Exit Emergency Mode
+              {t.exit_emergency}
             </button>
           </div>
 
           <p className="text-xs text-rose-800 leading-relaxed max-w-3xl">
-            In life-threatening situations, dial verified emergency numbers directly. Only hospitals with verified 24x7 emergency medical officers, trauma response, and ICU capability are listed below.
+            {t.emergency_desc}
           </p>
 
           <div className="flex flex-wrap gap-3 pt-1">
@@ -134,14 +137,14 @@ export const NearbyCare: React.FC<NearbyCareProps> = ({ initialEmergency = false
               className="touch-target inline-flex items-center px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold rounded-xl shadow-xs space-x-2"
             >
               <Phone className="w-4 h-4" />
-              <span>Call 112 (National Emergency)</span>
+              <span>{t.call_112_national}</span>
             </a>
             <a
               href="tel:108"
               className="touch-target inline-flex items-center px-4 py-2.5 bg-white hover:bg-rose-100 text-rose-900 border border-rose-300 text-xs sm:text-sm font-bold rounded-xl space-x-2"
             >
               <Phone className="w-4 h-4 text-rose-600" />
-              <span>Call 108 (State Ambulance)</span>
+              <span>{t.call_108_state}</span>
             </a>
           </div>
         </div>
@@ -150,10 +153,10 @@ export const NearbyCare: React.FC<NearbyCareProps> = ({ initialEmergency = false
         <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <span className="text-xs font-bold uppercase text-teal-600 tracking-wider">
-              Directory & Nearby Care / भोपाल अस्पताल एवं क्लीनिक
+              {t.nc_eyebrow}
             </span>
             <h2 className="text-2xl font-bold text-slate-900 mt-0.5">
-              Verified Healthcare Facilities in Bhopal
+              {t.nc_title}
             </h2>
           </div>
 
@@ -163,7 +166,7 @@ export const NearbyCare: React.FC<NearbyCareProps> = ({ initialEmergency = false
               className="touch-target px-3.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl text-xs font-bold transition flex items-center space-x-1.5"
             >
               <AlertCircle className="w-4 h-4 text-rose-600" />
-              <span>Emergency Mode</span>
+              <span>{t.emergency_mode}</span>
             </button>
           </div>
         </div>
@@ -177,7 +180,7 @@ export const NearbyCare: React.FC<NearbyCareProps> = ({ initialEmergency = false
             type="text"
             value={localityFilter}
             onChange={(e) => setLocalityFilter(e.target.value)}
-            placeholder="Filter by hospital or locality (e.g. Arera Colony, MP Nagar)..."
+            placeholder={t.filter_placeholder}
             className="touch-target w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
           />
         </div>
@@ -190,7 +193,7 @@ export const NearbyCare: React.FC<NearbyCareProps> = ({ initialEmergency = false
             }`}
           >
             <Navigation className="w-3.5 h-3.5 text-teal-600" />
-            <span>{userCoords ? 'Location Active' : 'Use My Location'}</span>
+            <span>{userCoords ? t.location_active : t.use_my_location}</span>
           </button>
 
           <div className="flex border border-slate-200 rounded-xl p-0.5 bg-slate-50">
@@ -199,7 +202,7 @@ export const NearbyCare: React.FC<NearbyCareProps> = ({ initialEmergency = false
               className={`p-1.5 rounded-lg transition ${
                 viewMode === 'list' ? 'bg-white shadow-xs text-slate-900' : 'text-slate-500'
               }`}
-              title="List View"
+              title={t.list_view}
             >
               <List className="w-4 h-4" />
             </button>
@@ -208,7 +211,7 @@ export const NearbyCare: React.FC<NearbyCareProps> = ({ initialEmergency = false
               className={`p-1.5 rounded-lg transition ${
                 viewMode === 'map' ? 'bg-white shadow-xs text-slate-900' : 'text-slate-500'
               }`}
-              title="Map View"
+              title={t.map_view}
             >
               <MapIcon className="w-4 h-4" />
             </button>
@@ -219,28 +222,28 @@ export const NearbyCare: React.FC<NearbyCareProps> = ({ initialEmergency = false
       {/* Facilities View */}
       {loading ? (
         <div className="p-12 text-center text-slate-500 bg-white rounded-2xl border border-slate-200">
-          Loading facilities...
+          {t.loading_facilities}
         </div>
       ) : filteredFacilities.length === 0 ? (
         <div className="p-12 text-center text-slate-500 bg-white rounded-2xl border border-slate-200">
-          No facilities match your search criteria.
+          {t.no_facilities}
         </div>
       ) : viewMode === 'map' ? (
         /* Map view fallback when map tiles are simulated or headless */
         <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs space-y-4">
           <div className="flex items-center justify-between text-xs text-slate-500">
-            <span className="font-semibold text-slate-700">OpenStreetMap Interactive Spatial Index</span>
-            <span>&copy; OpenStreetMap contributors (ODbL 1.0)</span>
+            <span className="font-semibold text-slate-700">{t.osm_index}</span>
+            <span>{t.osm_copyright}</span>
           </div>
 
           <div className="w-full h-80 bg-slate-100 rounded-xl relative overflow-hidden flex items-center justify-center border border-slate-200">
             <div className="text-center p-6 space-y-2">
               <MapPin className="w-8 h-8 text-teal-600 mx-auto animate-bounce" />
               <p className="font-bold text-slate-800 text-sm">
-                Bhopal Healthcare Map Grid ({filteredFacilities.length} Facilities Mapped)
+                {fmt(t.map_grid, { count: filteredFacilities.length })}
               </p>
               <p className="text-xs text-slate-500 max-w-md">
-                Spatial coordinates verified via OpenStreetMap Overpass (Bhopal Bounding Box: 23.05N, 77.25E to 23.40N, 77.60E).
+                {t.map_coords}
               </p>
             </div>
           </div>
@@ -269,7 +272,7 @@ export const NearbyCare: React.FC<NearbyCareProps> = ({ initialEmergency = false
                     </div>
                     {fac.emergency_capable && (
                       <span className="px-2 py-0.5 text-[10px] font-bold bg-rose-100 text-rose-800 rounded shrink-0">
-                        24x7 Emergency
+                        {t.emergency_247}
                       </span>
                     )}
                   </div>
@@ -280,7 +283,7 @@ export const NearbyCare: React.FC<NearbyCareProps> = ({ initialEmergency = false
                   {distance !== null && (
                     <div className="flex items-center space-x-1 text-xs text-teal-700 font-semibold">
                       <Navigation className="w-3.5 h-3.5" />
-                      <span>{distance} km (straight-line distance)</span>
+                      <span>{fmt(t.straight_line, { distance })}</span>
                     </div>
                   )}
 
@@ -313,10 +316,10 @@ export const NearbyCare: React.FC<NearbyCareProps> = ({ initialEmergency = false
                       className="touch-target flex-1 py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold rounded-xl text-center transition flex items-center justify-center space-x-1"
                     >
                       <Phone className="w-3.5 h-3.5" />
-                      <span>Call Facility</span>
+                      <span>{t.call_facility}</span>
                     </a>
                   ) : (
-                    <span className="text-[11px] text-slate-400 italic">Phone unavailable</span>
+                    <span className="text-[11px] text-slate-400 italic">{t.phone_unavailable}</span>
                   )}
 
                   {fac.latitude && fac.longitude && (
@@ -327,7 +330,7 @@ export const NearbyCare: React.FC<NearbyCareProps> = ({ initialEmergency = false
                       className="touch-target flex-1 py-2 px-3 bg-teal-50 hover:bg-teal-100 text-teal-700 text-xs font-semibold rounded-xl text-center transition flex items-center justify-center space-x-1"
                     >
                       <Navigation className="w-3.5 h-3.5" />
-                      <span>Directions</span>
+                      <span>{t.directions}</span>
                     </a>
                   )}
                 </div>

@@ -28,14 +28,11 @@ interface Message {
 }
 
 export const AssistantChat: React.FC<AssistantChatProps> = ({ onLaunchSearch, onOpenEmergency }) => {
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const [messages, setMessages] = useState<Message[]>([
     {
       role: 'assistant',
-      content:
-        language === 'hi'
-          ? 'नमस्ते! मैं आपका स्थानीय स्वास्थ्य नेविगेटर सहायक हूँ। आप अपने लक्षण बता सकते हैं या किसी चिकित्सीय सेवा के बारे में पूछ सकते हैं। (उदा. "मेरे घुटने में तेज दर्द है" या "मोतियाबिंद का ऑपरेशन")'
-          : 'Namaste! I am your local healthcare navigation assistant. You can describe your symptoms or ask about a medical service (e.g., "Severe knee pain when walking" or "Cataract surgery package").',
+      content: language === 'hi' ? t.asst_greeting_hi : t.asst_greeting_en,
     },
   ]);
   const [input, setInput] = useState('');
@@ -77,7 +74,7 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({ onLaunchSearch, on
         ...prev,
         {
           role: 'assistant',
-          content: 'Could not connect to clinical assistant. Please check your network or search directly.',
+          content: t.asst_error,
         },
       ]);
     } finally {
@@ -95,17 +92,17 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({ onLaunchSearch, on
           </div>
           <div>
             <h2 className="text-xl font-bold text-slate-900">
-              {language === 'hi' ? 'क्लीनिकल नेविगेशन सहायक' : 'Clinical Navigation Assistant'}
+              {t.asst_title}
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Bilingual symptom guidance grounded in Bhopal medical facilities.
+              {t.asst_sub}
             </p>
           </div>
         </div>
 
         <div className="hidden sm:flex items-center space-x-1.5 text-xs text-slate-500 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200">
           <ShieldCheck className="w-4 h-4 text-teal-600 shrink-0" />
-          <span>Informational only; does not diagnose.</span>
+          <span>{t.asst_disclaimer}</span>
         </div>
       </div>
 
@@ -167,7 +164,7 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({ onLaunchSearch, on
         {loading && (
           <div className="flex items-center space-x-2 text-xs text-slate-400 italic pl-11">
             <span className="w-2 h-2 rounded-full bg-teal-500 animate-ping" />
-            <span>Analyzing symptoms with local classifier...</span>
+            <span>{t.asst_loading}</span>
           </div>
         )}
       </div>
@@ -176,14 +173,10 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({ onLaunchSearch, on
       <div className="bg-white rounded-2xl p-3 border border-slate-200 shadow-xs flex items-center gap-2">
         <div className="flex-1">
           <VoiceField
-            label="Speak or Type Your Medical Query / बोलकर या लिखकर पूछें"
+            label={t.asst_input_label}
             value={input}
             onChange={setInput}
-            placeholder={
-              language === 'hi'
-                ? 'अपने लक्षण बताएं (उदा. घुटने में दर्द, मोतियाबिंद, एमआरआई)...'
-                : 'Describe your symptoms or service (e.g. knee joint pain, cataract, MRI scan)...'
-            }
+            placeholder={language === 'hi' ? t.asst_placeholder_hi : t.asst_placeholder_en}
           />
         </div>
 
@@ -191,7 +184,7 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({ onLaunchSearch, on
           onClick={handleSend}
           disabled={!input.trim() || loading}
           className="touch-target self-end mb-1 p-3 bg-teal-600 hover:bg-teal-700 text-white rounded-xl disabled:opacity-50 transition shadow-xs"
-          aria-label="Send message"
+          aria-label={t.asst_send}
         >
           <Send className="w-4 h-4" />
         </button>

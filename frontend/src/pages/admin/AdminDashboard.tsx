@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { useLanguage } from '../../i18n/LanguageContext';
+import { fmt } from '../../i18n/translations';
 import { apiRequest } from '../../lib/api';
 import {
   ShieldAlert,
@@ -11,6 +13,7 @@ import {
 } from 'lucide-react';
 
 export const AdminDashboard: React.FC = () => {
+  const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState<'queue' | 'facilities' | 'prices' | 'sources' | 'logs'>('queue');
   const [anomalies, setAnomalies] = useState<any[]>([]);
   const [facilities, setFacilities] = useState<any[]>([]);
@@ -87,11 +90,11 @@ export const AdminDashboard: React.FC = () => {
       <div className="bg-slate-900 text-white rounded-2xl p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <span className="text-xs font-mono uppercase tracking-wider text-teal-400 font-bold">
-            Administrative Control Center
+            {t.admin_center}
           </span>
-          <h2 className="text-2xl font-bold mt-1">Data Reliability & Catalog Governance</h2>
+          <h2 className="text-2xl font-bold mt-1">{t.admin_title}</h2>
           <p className="text-xs text-slate-400 mt-0.5">
-            Manage provider listings, tariffs, automated reliability checks, and data refresh cycles.
+            {t.admin_sub}
           </p>
         </div>
 
@@ -101,7 +104,7 @@ export const AdminDashboard: React.FC = () => {
           className="touch-target self-start sm:self-center px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition border border-slate-700 shadow-xs"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-          <span>Refresh View</span>
+          <span>{t.refresh_view}</span>
         </button>
       </div>
 
@@ -123,7 +126,7 @@ export const AdminDashboard: React.FC = () => {
           }`}
         >
           <ShieldAlert className="w-4 h-4 text-amber-500" />
-          <span>Reliability Review Queue</span>
+          <span>{t.tab_queue}</span>
         </button>
 
         <button
@@ -135,7 +138,7 @@ export const AdminDashboard: React.FC = () => {
           }`}
         >
           <Building2 className="w-4 h-4" />
-          <span>Facilities Catalog</span>
+          <span>{t.tab_facilities}</span>
         </button>
 
         <button
@@ -147,7 +150,7 @@ export const AdminDashboard: React.FC = () => {
           }`}
         >
           <Database className="w-4 h-4" />
-          <span>Source Register & Sync</span>
+          <span>{t.tab_sources}</span>
         </button>
 
         <button
@@ -159,30 +162,30 @@ export const AdminDashboard: React.FC = () => {
           }`}
         >
           <History className="w-4 h-4" />
-          <span>Audit Logs</span>
+          <span>{t.tab_logs}</span>
         </button>
       </div>
 
       {/* Tab Contents */}
       {loading ? (
         <div className="p-16 text-center text-slate-500 bg-white rounded-2xl border border-slate-200">
-          Loading administrative records...
+          {t.loading_admin}
         </div>
       ) : activeTab === 'queue' ? (
         /* Reliability Queue */
         <div className="space-y-4">
           <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs space-y-3">
             <h3 className="font-bold text-base text-slate-900">
-              Automated Integrity & Anomaly Scanner
+              {t.scanner_title}
             </h3>
             <p className="text-xs text-slate-500 leading-relaxed">
-              Automated checks scan for implausible inverted prices, contradictory facility claims, and missing provenance. Rejected records are immediately removed from patient discovery.
+              {t.scanner_desc}
             </p>
 
             {anomalies.length === 0 ? (
               <div className="p-8 text-center text-emerald-700 bg-emerald-50 rounded-xl border border-emerald-200 text-xs font-semibold flex items-center justify-center space-x-2">
                 <CheckCircle2 className="w-4 h-4" />
-                <span>All public records passed integrity checks. No anomalies detected in current active catalog.</span>
+                <span>{t.all_passed}</span>
               </div>
             ) : (
               <div className="space-y-3">
@@ -201,7 +204,7 @@ export const AdminDashboard: React.FC = () => {
                       </div>
                       <p className="text-slate-700">{anom.description}</p>
                       <span className="text-slate-500 text-[11px]">
-                        Entity: {anom.entity_type} #{anom.entity_id} ({anom.facility_name})
+                        {fmt(t.entity_label, { type: anom.entity_type, id: anom.entity_id, facility: anom.facility_name })}
                       </span>
                     </div>
 
@@ -210,13 +213,13 @@ export const AdminDashboard: React.FC = () => {
                         onClick={() => handleReviewAction(anom.entity_type, anom.entity_id, 'approve')}
                         className="touch-target px-3 py-1.5 bg-emerald-600 text-white rounded-lg font-semibold hover:bg-emerald-700 transition"
                       >
-                        Approve
+                        {t.approve}
                       </button>
                       <button
                         onClick={() => handleReviewAction(anom.entity_type, anom.entity_id, 'reject')}
                         className="touch-target px-3 py-1.5 bg-rose-600 text-white rounded-lg font-semibold hover:bg-rose-700 transition"
                       >
-                        Reject & Deactivate
+                        {t.reject_deactivate}
                       </button>
                     </div>
                   </div>
@@ -230,7 +233,7 @@ export const AdminDashboard: React.FC = () => {
         <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
           <div className="p-4 border-b border-slate-200 flex items-center justify-between">
             <h3 className="font-bold text-sm text-slate-800">
-              Total Facilities ({facilities.length})
+              {fmt(t.total_facilities, { count: facilities.length })}
             </h3>
           </div>
 
@@ -238,13 +241,13 @@ export const AdminDashboard: React.FC = () => {
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 text-slate-500 uppercase tracking-wider font-semibold border-b border-slate-200">
                 <tr>
-                  <th className="p-3">ID</th>
-                  <th className="p-3">Name</th>
-                  <th className="p-3">Type</th>
-                  <th className="p-3">Locality</th>
-                  <th className="p-3">Emergency</th>
-                  <th className="p-3">Status</th>
-                  <th className="p-3">Actions</th>
+                  <th className="p-3">{t.th_id}</th>
+                  <th className="p-3">{t.th_name}</th>
+                  <th className="p-3">{t.th_type}</th>
+                  <th className="p-3">{t.th_locality}</th>
+                  <th className="p-3">{t.th_emergency}</th>
+                  <th className="p-3">{t.th_status}</th>
+                  <th className="p-3">{t.th_actions}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-slate-700">
@@ -253,24 +256,24 @@ export const AdminDashboard: React.FC = () => {
                     <td className="p-3 font-mono">{f.id}</td>
                     <td className="p-3 font-semibold text-slate-900">{f.name}</td>
                     <td className="p-3 capitalize">{f.facility_type.replace('_', ' ')}</td>
-                    <td className="p-3">{f.locality || 'Bhopal'}</td>
+                    <td className="p-3">{f.locality || t.city_bhopal.split(',')[0]}</td>
                     <td className="p-3">
                       {f.emergency_capable ? (
                         <span className="px-2 py-0.5 rounded bg-rose-50 text-rose-700 font-bold text-[10px]">
-                          24x7 Emergency
+                          {t.emergency_247}
                         </span>
                       ) : (
-                        <span className="text-slate-400">Standard</span>
+                        <span className="text-slate-400">{t.standard}</span>
                       )}
                     </td>
                     <td className="p-3">
                       {f.verified ? (
                         <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-semibold text-[10px]">
-                          Active Verified
+                          {t.active_verified}
                         </span>
                       ) : (
                         <span className="px-2 py-0.5 rounded bg-slate-200 text-slate-700 font-semibold text-[10px]">
-                          Excluded
+                          {t.excluded}
                         </span>
                       )}
                     </td>
@@ -281,7 +284,7 @@ export const AdminDashboard: React.FC = () => {
                           f.verified ? 'text-rose-700 hover:bg-rose-50' : 'text-emerald-700 hover:bg-emerald-50'
                         }`}
                       >
-                        {f.verified ? 'Deactivate' : 'Activate'}
+                        {f.verified ? t.deactivate : t.activate}
                       </button>
                     </td>
                   </tr>
@@ -295,10 +298,10 @@ export const AdminDashboard: React.FC = () => {
         <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 space-y-4">
           <div>
             <h3 className="font-bold text-base text-slate-900">
-              Public Healthcare Source Register
+              {t.source_register_title}
             </h3>
             <p className="text-xs text-slate-500 mt-0.5">
-              Real-time provenance, licenses, and on-demand refresh triggers.
+              {t.source_register_sub}
             </p>
           </div>
 
@@ -316,10 +319,10 @@ export const AdminDashboard: React.FC = () => {
                 </div>
 
                 <div className="space-y-1 text-slate-600 text-[11px]">
-                  <div><span className="font-semibold text-slate-700">License:</span> {src.license}</div>
-                  <div><span className="font-semibold text-slate-700">Indexed Records:</span> {src.record_count}</div>
-                  <div><span className="font-semibold text-slate-700">Refresh Schedule:</span> {src.refresh_schedule}</div>
-                  <div><span className="font-semibold text-slate-700">Limitations:</span> {src.limitations}</div>
+                  <div><span className="font-semibold text-slate-700">{t.license_label}</span> {src.license}</div>
+                  <div><span className="font-semibold text-slate-700">{t.indexed_records}</span> {src.record_count}</div>
+                  <div><span className="font-semibold text-slate-700">{t.refresh_schedule}</span> {src.refresh_schedule}</div>
+                  <div><span className="font-semibold text-slate-700">{t.limitations_label}</span> {src.limitations}</div>
                 </div>
 
                 <div className="pt-2 border-t border-slate-200 flex items-center justify-between">
@@ -329,14 +332,14 @@ export const AdminDashboard: React.FC = () => {
                     rel="noopener noreferrer"
                     className="text-teal-600 hover:underline text-[11px]"
                   >
-                    View Source Portal →
+                    {t.view_source}
                   </a>
                   <button
                     onClick={() => handleRefreshSource(src.source_key)}
                     className="touch-target px-2.5 py-1 bg-white border border-slate-200 text-slate-700 rounded-lg hover:bg-slate-100 font-semibold transition flex items-center space-x-1"
                   >
                     <RefreshCw className="w-3 h-3" />
-                    <span>Sync Now</span>
+                    <span>{t.sync_now}</span>
                   </button>
                 </div>
               </div>
@@ -348,7 +351,7 @@ export const AdminDashboard: React.FC = () => {
         <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
           <div className="p-4 border-b border-slate-200">
             <h3 className="font-bold text-sm text-slate-800">
-              Security & Reliability Audit Trail ({auditLogs.length} Events)
+              {fmt(t.audit_title, { count: auditLogs.length })}
             </h3>
           </div>
 
@@ -356,11 +359,11 @@ export const AdminDashboard: React.FC = () => {
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 text-slate-500 uppercase tracking-wider font-semibold border-b border-slate-200">
                 <tr>
-                  <th className="p-3">Timestamp</th>
-                  <th className="p-3">Action</th>
-                  <th className="p-3">Entity Type</th>
-                  <th className="p-3">Entity ID</th>
-                  <th className="p-3">Admin ID</th>
+                  <th className="p-3">{t.th_timestamp}</th>
+                  <th className="p-3">{t.th_action}</th>
+                  <th className="p-3">{t.th_entity_type}</th>
+                  <th className="p-3">{t.th_entity_id}</th>
+                  <th className="p-3">{t.th_admin_id}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-slate-700 font-mono text-[11px]">
@@ -370,7 +373,7 @@ export const AdminDashboard: React.FC = () => {
                     <td className="p-3 font-semibold text-slate-900 font-sans">{log.action}</td>
                     <td className="p-3 uppercase font-sans text-teal-700">{log.entity_type}</td>
                     <td className="p-3">{log.entity_id}</td>
-                    <td className="p-3">{log.user_id || 'System'}</td>
+                    <td className="p-3">{log.user_id || t.system_value}</td>
                   </tr>
                 ))}
               </tbody>

@@ -106,7 +106,7 @@ npm run dev
 ## Testing & Quality Verification
 
 ```bash
-# Run all 47 backend unit, API, security, and acceptance tests
+# Run all 48 backend unit, API, security, and acceptance tests
 cd backend
 pytest -v
 

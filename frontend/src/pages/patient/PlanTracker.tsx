@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useLanguage } from '../../i18n/LanguageContext';
+import { fmt } from '../../i18n/translations';
 import { apiRequest } from '../../lib/api';
 import {
   Calendar,
@@ -56,7 +57,7 @@ interface PlanTrackerProps {
 }
 
 export const PlanTracker: React.FC<PlanTrackerProps> = ({ caseId, onBackToSearch }) => {
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const [plan, setPlan] = useState<PlanDetails | null>(null);
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
@@ -90,7 +91,7 @@ export const PlanTracker: React.FC<PlanTrackerProps> = ({ caseId, onBackToSearch
   if (loading) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-16 text-center text-slate-500">
-        Loading saved care plan...
+        {t.loading_plan}
       </div>
     );
   }
@@ -99,13 +100,13 @@ export const PlanTracker: React.FC<PlanTrackerProps> = ({ caseId, onBackToSearch
     return (
       <div className="max-w-4xl mx-auto px-4 py-16 text-center space-y-4">
         <AlertCircle className="w-10 h-10 text-rose-500 mx-auto" />
-        <h3 className="text-xl font-bold text-slate-900">Plan Not Found</h3>
-        <p className="text-xs text-slate-500">Case ID: {caseId} does not exist in the database.</p>
+        <h3 className="text-xl font-bold text-slate-900">{t.plan_not_found}</h3>
+        <p className="text-xs text-slate-500">{fmt(t.plan_not_found_hint, { caseId })}</p>
         <button
           onClick={onBackToSearch}
           className="touch-target px-4 py-2 bg-teal-600 text-white rounded-xl text-xs font-semibold"
         >
-          Back to Search
+          {t.back_to_search}
         </button>
       </div>
     );
@@ -128,12 +129,12 @@ export const PlanTracker: React.FC<PlanTrackerProps> = ({ caseId, onBackToSearch
           <div>
             <div className="flex items-center space-x-2">
               <span className="text-xs font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
-                ACTIVE PLAN / सक्रिय योजना
+                {t.active_plan}
               </span>
               <button
                 onClick={handleCopyCaseId}
                 className="flex items-center space-x-1 text-xs font-mono font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 px-2 py-0.5 rounded transition"
-                title="Copy Case ID"
+                title={t.copy_case_id}
               >
                 <span>{plan.case_id}</span>
                 {copied ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
@@ -146,7 +147,7 @@ export const PlanTracker: React.FC<PlanTrackerProps> = ({ caseId, onBackToSearch
               <Building2 className="w-3.5 h-3.5 text-teal-600" />
               <span>{plan.facility_name}</span>
               <span>•</span>
-              <span className="capitalize">{accepted?.room_category.replace('_', ' ')} Ward</span>
+              <span className="capitalize">{fmt(t.ward_label, { room: accepted?.room_category.replace('_', ' ') || '' })}</span>
             </div>
           </div>
         </div>
@@ -158,7 +159,7 @@ export const PlanTracker: React.FC<PlanTrackerProps> = ({ caseId, onBackToSearch
             className="touch-target flex items-center space-x-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition shadow-xs"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${reloading ? 'animate-spin' : ''}`} />
-            <span>Reload from DB</span>
+            <span>{t.reload_db}</span>
           </button>
         </div>
       </div>
@@ -167,43 +168,43 @@ export const PlanTracker: React.FC<PlanTrackerProps> = ({ caseId, onBackToSearch
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {/* User Budget */}
         <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-          <span className="text-xs text-slate-500 font-medium">Your Budget</span>
+          <span className="text-xs text-slate-500 font-medium">{t.your_budget}</span>
           <p className="text-xl font-bold text-slate-900 mt-1">
             {formatRupees(plan.budget_paise)}
           </p>
-          <span className="text-[11px] text-slate-400">Target allocation</span>
+          <span className="text-[11px] text-slate-400">{t.target_allocation}</span>
         </div>
 
         {/* Estimated Gross */}
         <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-          <span className="text-xs text-slate-500 font-medium">Gross Estimate</span>
+          <span className="text-xs text-slate-500 font-medium">{t.gross_estimate}</span>
           <p className="text-xl font-bold text-slate-900 mt-1">
             {formatRupees(plan.estimated_gross_paise)}
           </p>
           <span className="text-[11px] text-teal-600 font-medium">
-            {accepted?.evidence_quality.toUpperCase()} QUALITY
+            {accepted?.evidence_quality.toUpperCase()} {t.quality_suffix}
           </span>
         </div>
 
         {/* Scheme Benefit */}
         <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-          <span className="text-xs text-slate-500 font-medium">Scheme Coverage</span>
+          <span className="text-xs text-slate-500 font-medium">{t.scheme_coverage}</span>
           <p className="text-xl font-bold text-emerald-700 mt-1">
             {accepted && accepted.scheme_benefit_paise > 0
               ? `- ${formatRupees(accepted.scheme_benefit_paise)}`
-              : '₹0 (Direct Cash)'}
+              : t.direct_cash}
           </p>
-          <span className="text-[11px] text-slate-400">Official scheme deduction</span>
+          <span className="text-[11px] text-slate-400">{t.official_deduction}</span>
         </div>
 
         {/* Net Out of Pocket */}
         <div className="bg-gradient-to-br from-teal-600 to-emerald-700 text-white p-4 rounded-2xl shadow-sm">
-          <span className="text-xs text-teal-100 font-medium">Est. Out-of-Pocket</span>
+          <span className="text-xs text-teal-100 font-medium">{t.est_out_of_pocket_short}</span>
           <p className="text-xl font-bold mt-1">
             {formatRupees(plan.estimated_out_of_pocket_paise)}
           </p>
           <span className="text-[11px] text-teal-100">
-            {plan.estimated_out_of_pocket_paise <= plan.budget_paise ? 'Within budget' : 'Shortfall review'}
+            {plan.estimated_out_of_pocket_paise <= plan.budget_paise ? t.within_budget_short : t.shortfall_review}
           </span>
         </div>
       </div>
@@ -212,10 +213,10 @@ export const PlanTracker: React.FC<PlanTrackerProps> = ({ caseId, onBackToSearch
       <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs space-y-6">
         <div>
           <h3 className="text-base font-bold text-slate-900">
-            Step-by-Step Healthcare Journey / आपकी स्वास्थ्य यात्रा
+            {t.journey_title}
           </h3>
           <p className="text-xs text-slate-500 mt-0.5">
-            Confirmed tasks grounded in your selected package at {plan.facility_name}.
+            {fmt(t.journey_sub, { facility: plan.facility_name })}
           </p>
         </div>
 
@@ -255,14 +256,14 @@ export const PlanTracker: React.FC<PlanTrackerProps> = ({ caseId, onBackToSearch
                     {task.scheduled_date && (
                       <span className="flex items-center space-x-1">
                         <Calendar className="w-3.5 h-3.5 text-slate-400" />
-                        <span>Date: {task.scheduled_date}</span>
+                        <span>{fmt(t.date_label, { date: task.scheduled_date })}</span>
                       </span>
                     )}
 
                     {task.reminder_time && (
                       <span className="flex items-center space-x-1 text-teal-700 font-medium">
                         <Clock className="w-3.5 h-3.5" />
-                        <span>Reminder scheduled</span>
+                        <span>{t.reminder_scheduled}</span>
                       </span>
                     )}
                   </div>

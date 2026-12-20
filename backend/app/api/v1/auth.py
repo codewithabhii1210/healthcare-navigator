@@ -1,4 +1,6 @@
 from datetime import datetime, timezone
+from typing import Optional
+
 from fastapi import APIRouter, Depends, HTTPException, status, Request, Response
 from sqlalchemy.orm import Session
 
@@ -12,6 +14,7 @@ from app.core.security import (
 )
 from app.api.deps import (
     get_current_user,
+    get_optional_current_user,
     rate_limit,
 )
 from app.models.user import User, Consent, PatientProfile
@@ -33,8 +36,16 @@ def utcnow():
 
 
 @router.get("/csrf")
-def get_csrf(response: Response):
-    """Provides a fresh CSRF token for the frontend double-submit pattern."""
+def get_csrf(
+    response: Response,
+    current_user: Optional[User] = Depends(get_optional_current_user),
+):
+    """Provides a fresh CSRF token for the frontend double-submit pattern.
+
+    Also reports whether a valid session cookie is present, so the frontend can
+    skip the unauthenticated `/auth/me` probe (which would otherwise log a 401
+    in the browser console on every visit by a logged-out user).
+    """
     token = generate_csrf_token()
     response.set_cookie(
         key=settings.CSRF_COOKIE_NAME,
@@ -44,7 +55,7 @@ def get_csrf(response: Response):
         secure=settings.COOKIE_SECURE,
         samesite=settings.COOKIE_SAMESITE,
     )
-    return {"csrf_token": token}
+    return {"csrf_token": token, "authenticated": current_user is not None}
 
 
 @router.post("/register", response_model=UserResponse, dependencies=[Depends(rate_limit(10, 60))])

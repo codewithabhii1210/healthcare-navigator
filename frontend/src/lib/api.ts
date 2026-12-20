@@ -3,6 +3,18 @@
 
 let csrfTokenCache: string | null = null;
 
+/**
+ * Result of the last CSRF probe. `null` until the first probe completes.
+ * The backend reports whether a valid session cookie is present, letting the
+ * app skip the unauthenticated `/auth/me` probe (a 401 the browser would log
+ * in the console on every logged-out visit).
+ */
+let sessionKnown: boolean | null = null;
+
+export function hasSession(): boolean | null {
+  return sessionKnown;
+}
+
 export async function fetchCsrfToken(): Promise<string> {
   if (csrfTokenCache) return csrfTokenCache;
   try {
@@ -10,6 +22,7 @@ export async function fetchCsrfToken(): Promise<string> {
     if (res.ok) {
       const data = await res.json();
       csrfTokenCache = data.csrf_token;
+      sessionKnown = typeof data.authenticated === 'boolean' ? data.authenticated : null;
       return data.csrf_token;
     }
   } catch (e) {

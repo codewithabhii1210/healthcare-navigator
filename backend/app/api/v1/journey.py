@@ -12,6 +12,7 @@ from app.models.facility import Facility, Service, Specialty
 from app.models.pricing import PriceRecord
 from app.models.estimate import Estimate, Plan, PlanTask
 from app.models.document import BillItem
+from app.schemas.catalog import FacilityResponse
 from app.schemas.journey import (
     ServiceSearchItem,
     FacilityComparisonItem,
@@ -344,6 +345,25 @@ def search_services(
             )
         )
     return results
+
+
+@router.get("/facilities", response_model=List[FacilityResponse])
+def list_public_facilities(
+    skip: int = 0,
+    limit: int = 100,
+    city: Optional[str] = None,
+    verified_only: bool = True,
+    emergency_only: bool = False,
+    db: Session = Depends(get_db),
+):
+    q = db.query(Facility)
+    if city:
+        q = q.filter(Facility.city.ilike(f"%{city}%"))
+    if verified_only:
+        q = q.filter(Facility.verified.is_(True))
+    if emergency_only:
+        q = q.filter(Facility.emergency_capable.is_(True))
+    return q.offset(skip).limit(limit).all()
 
 
 @router.get("/facilities/search", response_model=List[FacilityComparisonItem])

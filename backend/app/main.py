@@ -1,4 +1,5 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Response
+from fastapi.responses import RedirectResponse
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import settings
@@ -42,6 +43,16 @@ def healthcheck():
         "app": settings.APP_NAME,
         "env": settings.APP_ENV,
     }
+
+
+@app.get("/")
+def root():
+    return RedirectResponse(url="/docs" if settings.APP_DEBUG else "/health")
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon():
+    return Response(status_code=204)
 
 
 @app.get("/api/v1/health")

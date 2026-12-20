@@ -25,7 +25,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenEmergency }) => {
                 {t.brand_name}
               </span>
               <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-teal-50 text-teal-700 border border-teal-200">
-                Tier 2/3
+                {t.tier_badge}
               </span>
             </div>
             <p className="text-xs text-slate-500 hidden sm:block">
@@ -65,14 +65,14 @@ export const Header: React.FC<HeaderProps> = ({ onOpenEmergency }) => {
               </span>
               {user.role === 'admin' && (
                 <span className="px-2 py-0.5 text-[11px] font-bold bg-amber-100 text-amber-800 rounded">
-                  Admin
+                  {t.admin_badge}
                 </span>
               )}
               <button
                 onClick={logout}
                 className="touch-target p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition"
-                title="Log out"
-                aria-label="Log out"
+                title={t.logout}
+                aria-label={t.logout}
               >
                 <LogOut className="w-4 h-4" />
               </button>

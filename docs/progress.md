@@ -201,11 +201,18 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and verified · `[!
 
 ## Phase 8 — Verification and handoff
 
-- [x] Automated test suite: 47/47 pytest tests passing (unit, API, security, importers, speech, ML regressor, acceptance fixture)
+- [x] Automated test suite: 48/48 pytest tests passing (unit, API, security, importers, speech, ML regressor, acceptance fixture, public directory)
 - [x] Linter & Typechecks:
       - Backend: Ruff clean (0 errors)
       - Frontend: TypeScript `tsc --noEmit` clean (0 errors)
-      - Production build: Vite bundle built in 1.42s
+      - Production build: Vite bundle built cleanly
+- [x] Full Site-Wide Bilingual Localization:
+      - Expanded `translations.ts` to 200+ keys covering every view in English and Hindi (Home, Discovery, Assistant, Facilities, Plan, Admin, Upload)
+      - Verified zero untranslated English strings in Hindi mode via `scripts/check_hindi.py`
+- [x] Console Polish & Route Hardening:
+      - Eliminated unauthenticated 401 console noise by exposing session state in CSRF probe
+      - Added public `GET /api/v1/facilities` endpoint so NearbyCare never invokes admin routes
+      - Added FastAPI `/favicon.ico` (204) and `/` route handlers
 - [x] Responsive browser verification via Playwright across 360px (mobile), 768px (tablet), and 1440px (desktop)
 - [x] Real screenshots captured in English and Hindi to `docs/screenshots/`:
       - `screenshot_1440_en.png`, `screenshot_1440_hi.png`

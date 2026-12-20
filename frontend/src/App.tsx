@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { LanguageProvider } from './i18n/LanguageContext';
+import { LanguageProvider, useLanguage } from './i18n/LanguageContext';
+import { fmt } from './i18n/translations';
 import { AuthProvider, useAuth } from './lib/AuthContext';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
@@ -29,6 +30,7 @@ interface PatientHomeProps {
 
 const PatientHome: React.FC<PatientHomeProps> = ({ onNavigate }) => {
   const { user, isGuest } = useAuth();
+  const { t } = useLanguage();
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
@@ -36,13 +38,13 @@ const PatientHome: React.FC<PatientHomeProps> = ({ onNavigate }) => {
       <div className="bg-gradient-to-r from-teal-600 to-emerald-700 text-white rounded-2xl p-6 sm:p-8 shadow-sm">
         <div className="max-w-2xl">
           <span className="text-xs uppercase tracking-wider font-semibold text-teal-100">
-            {isGuest ? 'Guest Access' : 'Patient Dashboard'}
+            {isGuest ? t.guest_badge : t.patient_badge}
           </span>
           <h2 className="text-2xl sm:text-3xl font-bold mt-1">
-            {isGuest ? 'Welcome to Healthcare Navigator' : `Namaste, ${user?.profile?.display_name || 'Patient'}`}
+            {isGuest ? t.welcome_guest : fmt(t.welcome_patient, { name: user?.profile?.display_name || 'Patient' })}
           </h2>
           <p className="mt-2 text-sm sm:text-base text-teal-50 leading-relaxed">
-            Where can you get medical care, what could you actually pay, and what should you do next? Start with one of the three paths below.
+            {t.home_sub}
           </p>
         </div>
       </div>
@@ -50,7 +52,7 @@ const PatientHome: React.FC<PatientHomeProps> = ({ onNavigate }) => {
       {/* The Three Main Starting Actions */}
       <div>
         <h3 className="text-sm uppercase tracking-wider font-bold text-slate-500 mb-4">
-          Choose How to Start / शुरुआत कैसे करें
+          {t.choose_start}
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* Entry 1 */}
@@ -63,14 +65,14 @@ const PatientHome: React.FC<PatientHomeProps> = ({ onNavigate }) => {
                 <Stethoscope className="w-6 h-6" />
               </div>
               <h4 className="text-lg font-bold text-slate-900">
-                1. Describe my symptoms
+                {t.home1_title}
               </h4>
               <p className="text-xs text-slate-600 leading-relaxed">
-                लक्षण बताएं — Speak or type your symptoms. Our local clinical assistant suggests an appropriate specialty for consultation without guessing diagnoses.
+                {t.home1_desc}
               </p>
             </div>
             <button className="touch-target mt-6 w-full py-2.5 px-4 bg-teal-50 hover:bg-teal-100 text-teal-700 text-xs sm:text-sm font-semibold rounded-xl transition">
-              Start Consultation Assistant →
+              {t.home1_btn}
             </button>
           </div>
 
@@ -84,14 +86,14 @@ const PatientHome: React.FC<PatientHomeProps> = ({ onNavigate }) => {
                 <FileText className="w-6 h-6" />
               </div>
               <h4 className="text-lg font-bold text-slate-900">
-                2. Upload report or prescription
+                {t.home2_title}
               </h4>
               <p className="text-xs text-slate-600 leading-relaxed">
-                पर्चा या रिपोर्ट अपलोड करें — Scans prescriptions and bills using local OCR. Review and confirm extracted tests, procedures, and items before search.
+                {t.home2_desc}
               </p>
             </div>
             <button className="touch-target mt-6 w-full py-2.5 px-4 bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs sm:text-sm font-semibold rounded-xl transition">
-              Upload Document →
+              {t.home2_btn}
             </button>
           </div>
 
@@ -105,14 +107,14 @@ const PatientHome: React.FC<PatientHomeProps> = ({ onNavigate }) => {
                 <Search className="w-6 h-6" />
               </div>
               <h4 className="text-lg font-bold text-slate-900">
-                3. I know the service
+                {t.home3_title}
               </h4>
               <p className="text-xs text-slate-600 leading-relaxed">
-                सीधी सेवा खोजें — Direct search for consultations, diagnostic tests, surgeries or hospital packages (e.g. Knee Replacement, Cataract, MRI).
+                {t.home3_desc}
               </p>
             </div>
             <button className="touch-target mt-6 w-full py-2.5 px-4 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs sm:text-sm font-semibold rounded-xl transition">
-              Search Services Directly →
+              {t.home3_btn}
             </button>
           </div>
         </div>
@@ -123,30 +125,29 @@ const PatientHome: React.FC<PatientHomeProps> = ({ onNavigate }) => {
         <AlertCircle className="w-6 h-6 text-rose-600 shrink-0 mt-0.5" />
         <div>
           <h4 className="text-sm font-bold text-rose-900 uppercase tracking-wide">
-            Verified Emergency Assistance / आपातकालीन सहायता
+            {t.emergency_heading}
           </h4>
           <p className="text-xs text-rose-700 mt-1 leading-relaxed">
-            In medical emergencies, bypass all planning and pricing steps. Call <strong>112</strong> (National Emergency) or <strong>108</strong> (State Ambulance).
-            Emergency discovery operates 24x7 without registration or profile setup.
+            {t.emergency_home_desc}
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <a
               href="tel:112"
               className="touch-target inline-flex items-center px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-lg shadow-xs"
             >
-              Call 112
+              {t.call_112}
             </a>
             <a
               href="tel:108"
               className="touch-target inline-flex items-center px-4 py-2 bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold rounded-lg"
             >
-              Call 108 Ambulance
+              {t.call_108}
             </a>
             <button
               onClick={() => onNavigate('emergency')}
               className="touch-target inline-flex items-center px-4 py-2 bg-rose-200/80 hover:bg-rose-300 text-rose-900 text-xs font-bold rounded-lg"
             >
-              Find Emergency Centers
+              {t.find_emergency}
             </button>
           </div>
         </div>
@@ -161,6 +162,7 @@ const NavigationBar: React.FC<{
   activeCaseId: string | null;
   isAdmin: boolean;
 }> = ({ currentView, onNavigate, activeCaseId, isAdmin }) => {
+  const { t } = useLanguage();
   return (
     <nav className="bg-white border-b border-slate-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center space-x-1 sm:space-x-4 h-12 overflow-x-auto">
@@ -173,7 +175,7 @@ const NavigationBar: React.FC<{
           }`}
         >
           <Home className="w-4 h-4" />
-          <span>Home</span>
+          <span>{t.nav_home}</span>
         </button>
 
         <button
@@ -185,7 +187,7 @@ const NavigationBar: React.FC<{
           }`}
         >
           <Bot className="w-4 h-4" />
-          <span>Assistant</span>
+          <span>{t.nav_assistant}</span>
         </button>
 
         <button
@@ -197,7 +199,7 @@ const NavigationBar: React.FC<{
           }`}
         >
           <Compass className="w-4 h-4" />
-          <span>Find Care</span>
+          <span>{t.nav_find_care}</span>
         </button>
 
         <button
@@ -209,7 +211,7 @@ const NavigationBar: React.FC<{
           }`}
         >
           <MapPin className="w-4 h-4" />
-          <span>Facilities</span>
+          <span>{t.nav_facilities}</span>
         </button>
 
         {activeCaseId && (
@@ -222,7 +224,7 @@ const NavigationBar: React.FC<{
             }`}
           >
             <CalendarCheck className="w-4 h-4" />
-            <span>My Plan</span>
+            <span>{t.nav_my_plan}</span>
           </button>
         )}
 
@@ -236,7 +238,7 @@ const NavigationBar: React.FC<{
             }`}
           >
             <ShieldCheck className="w-4 h-4" />
-            <span>Admin</span>
+            <span>{t.nav_admin}</span>
           </button>
         )}
       </div>

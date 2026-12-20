@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useLanguage } from '../../i18n/LanguageContext';
+import { fmt } from '../../i18n/translations';
 import { apiRequest } from '../../lib/api';
 import {
   CheckCircle2,
@@ -53,7 +54,7 @@ interface DiscoveryProps {
 }
 
 export const Discovery: React.FC<DiscoveryProps> = ({ onSelectPlan, initialServiceCode = 'ORTHO-TKR' }) => {
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedService, setSelectedService] = useState<ServiceItem | null>(null);
@@ -155,16 +156,16 @@ export const Discovery: React.FC<DiscoveryProps> = ({ onSelectPlan, initialServi
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <span className="text-xs font-bold uppercase text-teal-600 tracking-wider">
-              Discovery & Cost Comparison / अस्पताल एवं खर्च तुलना
+              {t.disc_eyebrow}
             </span>
             <h2 className="text-2xl font-bold text-slate-900 mt-1">
-              {language === 'hi' ? 'सेवा एवं अस्पताल चुनें' : 'Find Facilities & Verified Pricing'}
+              {t.disc_title}
             </h2>
           </div>
 
           {/* Budget input */}
           <div className="flex items-center space-x-2 bg-slate-50 p-2 rounded-xl border border-slate-200 text-xs">
-            <span className="font-semibold text-slate-700">Target Budget:</span>
+            <span className="font-semibold text-slate-700">{t.target_budget}</span>
             <input
               type="number"
               value={budgetPaise / 100}
@@ -178,10 +179,10 @@ export const Discovery: React.FC<DiscoveryProps> = ({ onSelectPlan, initialServi
         {/* Service search & quick pills */}
         <div className="space-y-3">
           <VoiceField
-            label="Search Procedure, Test, or Symptoms / सेवा या लक्षण खोजें"
+            label={t.search_label}
             value={searchQuery}
             onChange={setSearchQuery}
-            placeholder="Search by procedure, test or surgery (e.g. Knee Replacement, Cataract, MRI)..."
+            placeholder={t.search_placeholder}
           />
 
           {/* Quick service selector pills */}
@@ -213,37 +214,37 @@ export const Discovery: React.FC<DiscoveryProps> = ({ onSelectPlan, initialServi
         <div className="pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
           {/* Room Category */}
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">Room Category / कमरा वर्ग</label>
+            <label className="block font-semibold text-slate-700 mb-1">{t.room_category}</label>
             <select
               value={roomCategory}
               onChange={(e) => setRoomCategory(e.target.value)}
               className="touch-target w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
             >
-              <option value="general">General Ward / सामान्य वार्ड</option>
-              <option value="semi_private">Semi-Private / सेमी-प्राइवेट</option>
-              <option value="private">Private Room / प्राइवेट कमरा</option>
+              <option value="general">{t.room_general}</option>
+              <option value="semi_private">{t.room_semi}</option>
+              <option value="private">{t.room_private}</option>
             </select>
           </div>
 
           {/* Scheme / Insurance */}
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">Scheme Screening / योजना लाभ</label>
+            <label className="block font-semibold text-slate-700 mb-1">{t.scheme_screening}</label>
             <select
               value={schemeCode}
               onChange={(e) => setSchemeCode(e.target.value)}
               className="touch-target w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
             >
-              <option value="NONE">Direct Cash / सामान्य नकद दर</option>
-              <option value="PMJAY">Ayushman Bharat (PM-JAY) Card</option>
-              <option value="CGHS">CGHS Bhopal Beneficiary</option>
+              <option value="NONE">{t.scheme_none}</option>
+              <option value="PMJAY">{t.scheme_pmjay}</option>
+              <option value="CGHS">{t.scheme_cghs}</option>
             </select>
           </div>
 
           {/* City / Locality Fixed */}
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">City / Region</label>
+            <label className="block font-semibold text-slate-700 mb-1">{t.city_region}</label>
             <div className="p-2.5 bg-slate-100 border border-slate-200 rounded-xl font-medium text-slate-700">
-              Bhopal, Madhya Pradesh
+              {t.city_bhopal}
             </div>
           </div>
 
@@ -252,7 +253,7 @@ export const Discovery: React.FC<DiscoveryProps> = ({ onSelectPlan, initialServi
             <div className="p-2.5 bg-teal-50/60 border border-teal-200 rounded-xl w-full flex items-center space-x-2 text-teal-800">
               <ShieldCheck className="w-4 h-4 text-teal-600 shrink-0" />
               <span className="text-[11px] leading-tight">
-                Indicative prices from published tariffs and scheme rates.
+                {t.indicative_prices}
               </span>
             </div>
           </div>
@@ -263,22 +264,22 @@ export const Discovery: React.FC<DiscoveryProps> = ({ onSelectPlan, initialServi
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-bold uppercase tracking-wider text-slate-600">
-            Available Facilities in Bhopal ({facilities.length})
+            {fmt(t.available_facilities, { count: facilities.length })}
           </h3>
           <span className="text-xs text-slate-500">
-            Sorted by typical cost (lowest first)
+            {t.sorted_by_cost}
           </span>
         </div>
 
         {loading ? (
           <div className="p-12 text-center text-slate-500 bg-white rounded-2xl border border-slate-200">
-            Loading verified facility tariffs...
+            {t.loading_tariffs}
           </div>
         ) : facilities.length === 0 ? (
           <div className="p-12 text-center text-slate-500 bg-white rounded-2xl border border-slate-200 space-y-2">
             <AlertCircle className="w-8 h-8 text-slate-400 mx-auto" />
-            <p className="font-semibold text-slate-700">No matching facility tariff found</p>
-            <p className="text-xs text-slate-500">Try selecting a different room category or procedure.</p>
+            <p className="font-semibold text-slate-700">{t.no_facility}</p>
+            <p className="text-xs text-slate-500">{t.no_facility_hint}</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -306,7 +307,7 @@ export const Discovery: React.FC<DiscoveryProps> = ({ onSelectPlan, initialServi
 
                       {fac.emergency_capable && (
                         <span className="px-2 py-0.5 text-[10px] font-bold bg-rose-100 text-rose-800 rounded shrink-0">
-                          24x7 Emergency
+                          {t.emergency_247}
                         </span>
                       )}
                     </div>
@@ -322,35 +323,35 @@ export const Discovery: React.FC<DiscoveryProps> = ({ onSelectPlan, initialServi
                         </span>
                       ))}
                       <span className="px-2 py-0.5 bg-teal-50 text-teal-800 text-[10px] font-semibold rounded">
-                        {fac.evidence_quality.toUpperCase()} QUALITY
+                        {fac.evidence_quality.toUpperCase()} {t.quality_suffix}
                       </span>
                     </div>
 
                     {/* Price Card */}
                     <div className="p-4 bg-slate-50 rounded-xl space-y-2 border border-slate-100">
                       <div className="flex items-baseline justify-between">
-                        <span className="text-xs font-medium text-slate-500">Gross Typical Cost:</span>
+                        <span className="text-xs font-medium text-slate-500">{t.gross_typical}</span>
                         <span className="text-lg font-bold text-slate-900">
                           {formatRupees(fac.typical_paise)}
                         </span>
                       </div>
 
                       <div className="flex items-center justify-between text-xs text-slate-500">
-                        <span>Range:</span>
+                        <span>{t.range_label}</span>
                         <span>{formatRupees(fac.lower_paise)} – {formatRupees(fac.upper_paise)}</span>
                       </div>
 
                       {/* Potential Scheme benefit if applied */}
                       {fac.potential_benefit_paise > 0 && (
                         <div className="pt-2 border-t border-slate-200/80 flex items-center justify-between text-xs text-emerald-700 font-semibold">
-                          <span>Scheme Benefit:</span>
+                          <span>{t.scheme_benefit}</span>
                           <span>- {formatRupees(fac.potential_benefit_paise)}</span>
                         </div>
                       )}
 
                       {fac.potential_benefit_paise > 0 && (
                         <div className="flex items-center justify-between text-xs text-slate-900 font-bold">
-                          <span>Est. Out-of-Pocket:</span>
+                          <span>{t.est_out_of_pocket}</span>
                           <span className="text-emerald-700">
                             {formatRupees(fac.estimated_out_of_pocket_paise)}
                           </span>
@@ -359,14 +360,14 @@ export const Discovery: React.FC<DiscoveryProps> = ({ onSelectPlan, initialServi
 
                       {/* Budget check chip */}
                       <div className="pt-1 flex items-center justify-between text-[11px]">
-                        <span className="text-slate-500">Budget Comparison:</span>
+                        <span className="text-slate-500">{t.budget_comparison}</span>
                         {isWithinBudget ? (
                           <span className="text-emerald-700 font-semibold flex items-center">
-                            <CheckCircle2 className="w-3.5 h-3.5 mr-0.5" /> Within ₹{Math.round(budgetPaise/100).toLocaleString('en-IN')}
+                            <CheckCircle2 className="w-3.5 h-3.5 mr-0.5" /> {fmt(t.within_budget, { amount: Math.round(budgetPaise / 100).toLocaleString('en-IN') })}
                           </span>
                         ) : (
                           <span className="text-amber-700 font-semibold flex items-center">
-                            <AlertCircle className="w-3.5 h-3.5 mr-0.5" /> Exceeds by {formatRupees(fac.typical_paise - budgetPaise)}
+                            <AlertCircle className="w-3.5 h-3.5 mr-0.5" /> {fmt(t.exceeds_by, { amount: formatRupees(fac.typical_paise - budgetPaise) })}
                           </span>
                         )}
                       </div>
@@ -379,14 +380,14 @@ export const Discovery: React.FC<DiscoveryProps> = ({ onSelectPlan, initialServi
                         onClick={() => setExpandedId(isExpanded ? null : fac.id)}
                         className="touch-target text-xs font-semibold text-teal-700 hover:text-teal-800 flex items-center space-x-1"
                       >
-                        <span>{isExpanded ? 'Hide package breakdown' : 'View package inclusions & extras'}</span>
+                        <span>{isExpanded ? t.hide_breakdown : t.view_inclusions}</span>
                         {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                       </button>
 
                       {isExpanded && (
                         <div className="mt-2 text-xs space-y-2 bg-white p-3 rounded-xl border border-slate-200">
                           <div>
-                            <span className="font-semibold text-slate-700">Inclusions:</span>
+                            <span className="font-semibold text-slate-700">{t.inclusions}</span>
                             <ul className="list-disc list-inside text-slate-600 mt-0.5 space-y-0.5">
                               {fac.inclusions.map((inc, i) => (
                                 <li key={i}>{inc.replace(/_/g, ' ')}</li>
@@ -396,7 +397,7 @@ export const Discovery: React.FC<DiscoveryProps> = ({ onSelectPlan, initialServi
 
                           {fac.exclusions.length > 0 && (
                             <div>
-                              <span className="font-semibold text-rose-700">Exclusions:</span>
+                              <span className="font-semibold text-rose-700">{t.exclusions}</span>
                               <ul className="list-disc list-inside text-slate-500 mt-0.5 space-y-0.5">
                                 {fac.exclusions.map((exc, i) => (
                                   <li key={i}>{exc.replace(/_/g, ' ')}</li>
@@ -416,7 +417,7 @@ export const Discovery: React.FC<DiscoveryProps> = ({ onSelectPlan, initialServi
                       disabled={creatingCase}
                       className="touch-target w-full py-3 px-4 bg-teal-600 hover:bg-teal-700 text-white font-semibold text-xs sm:text-sm rounded-xl transition flex items-center justify-center space-x-2 disabled:opacity-50 shadow-xs"
                     >
-                      <span>{creatingCase ? 'Creating plan...' : 'Select & Save Plan'}</span>
+                      <span>{creatingCase ? t.creating_plan : t.select_save_plan}</span>
                       <ArrowRight className="w-4 h-4" />
                     </button>
                   </div>

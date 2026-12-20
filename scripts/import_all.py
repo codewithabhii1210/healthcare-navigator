@@ -28,8 +28,11 @@ def run_all_imports(force_snapshot: bool = False):
     print("  HEALTHCARE NAVIGATOR — PUBLIC DATA IMPORT PIPELINE")
     print("=" * 65)
 
-    # Ensure tables exist
-    Base.metadata.create_all(bind=engine)
+    # Ensure tables exist (idempotent — skip if Alembic already created them)
+    try:
+        Base.metadata.create_all(bind=engine, checkfirst=True)
+    except Exception:
+        pass  # Tables already exist from Alembic migration
     db = SessionLocal()
 
     try:

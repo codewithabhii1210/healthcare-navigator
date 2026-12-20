@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { apiRequest, fetchCsrfToken } from './api';
+import { apiRequest, fetchCsrfToken, hasSession } from './api';
 
 export interface User {
   id: number;
@@ -37,6 +37,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const refreshUser = async () => {
     try {
       await fetchCsrfToken();
+      // The CSRF probe reports session state: skip the /auth/me call entirely
+      // when no session cookie exists (avoids a 401 console error per visit).
+      if (hasSession() === false) {
+        setUser(null);
+        return;
+      }
       const res = await apiRequest<User>('/api/v1/auth/me');
       if (res.data) {
         setUser(res.data);
