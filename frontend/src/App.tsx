@@ -6,6 +6,9 @@ import { Footer } from './components/Footer';
 import { Login } from './pages/patient/Login';
 import { Discovery } from './pages/patient/Discovery';
 import { PlanTracker } from './pages/patient/PlanTracker';
+import { AssistantChat } from './pages/patient/AssistantChat';
+import { DocumentUpload } from './pages/patient/DocumentUpload';
+import { NearbyCare } from './pages/patient/NearbyCare';
 import {
   Stethoscope,
   FileText,
@@ -14,6 +17,8 @@ import {
   Home,
   Compass,
   CalendarCheck,
+  MapPin,
+  Bot,
 } from 'lucide-react';
 
 interface PatientHomeProps {
@@ -48,7 +53,7 @@ const PatientHome: React.FC<PatientHomeProps> = ({ onNavigate }) => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* Entry 1 */}
           <div
-            onClick={() => onNavigate('discovery')}
+            onClick={() => onNavigate('assistant')}
             className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:border-teal-500 hover:shadow-md transition cursor-pointer flex flex-col justify-between"
           >
             <div className="space-y-3">
@@ -69,7 +74,7 @@ const PatientHome: React.FC<PatientHomeProps> = ({ onNavigate }) => {
 
           {/* Entry 2 */}
           <div
-            onClick={() => onNavigate('discovery')}
+            onClick={() => onNavigate('upload')}
             className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:border-teal-500 hover:shadow-md transition cursor-pointer flex flex-col justify-between"
           >
             <div className="space-y-3">
@@ -135,6 +140,12 @@ const PatientHome: React.FC<PatientHomeProps> = ({ onNavigate }) => {
             >
               Call 108 Ambulance
             </a>
+            <button
+              onClick={() => onNavigate('emergency')}
+              className="touch-target inline-flex items-center px-4 py-2 bg-rose-200/80 hover:bg-rose-300 text-rose-900 text-xs font-bold rounded-lg"
+            >
+              Find Emergency Centers
+            </button>
           </div>
         </div>
       </div>
@@ -149,7 +160,7 @@ const NavigationBar: React.FC<{
 }> = ({ currentView, onNavigate, activeCaseId }) => {
   return (
     <nav className="bg-white border-b border-slate-200">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center space-x-1 sm:space-x-4 h-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center space-x-1 sm:space-x-4 h-12 overflow-x-auto">
         <button
           onClick={() => onNavigate('home')}
           className={`touch-target flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition ${
@@ -163,6 +174,18 @@ const NavigationBar: React.FC<{
         </button>
 
         <button
+          onClick={() => onNavigate('assistant')}
+          className={`touch-target flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition ${
+            currentView === 'assistant'
+              ? 'text-teal-700 bg-teal-50 border border-teal-200'
+              : 'text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          <Bot className="w-4 h-4" />
+          <span>Assistant</span>
+        </button>
+
+        <button
           onClick={() => onNavigate('discovery')}
           className={`touch-target flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition ${
             currentView === 'discovery'
@@ -172,6 +195,18 @@ const NavigationBar: React.FC<{
         >
           <Compass className="w-4 h-4" />
           <span>Find Care</span>
+        </button>
+
+        <button
+          onClick={() => onNavigate('nearby')}
+          className={`touch-target flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition ${
+            currentView === 'nearby'
+              ? 'text-teal-700 bg-teal-50 border border-teal-200'
+              : 'text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          <MapPin className="w-4 h-4" />
+          <span>Facilities</span>
         </button>
 
         {activeCaseId && (
@@ -195,6 +230,7 @@ const NavigationBar: React.FC<{
 const MainContent: React.FC = () => {
   const { user, isGuest } = useAuth();
   const [currentView, setCurrentView] = useState('home');
+  const [initialServiceCode, setInitialServiceCode] = useState('ORTHO-TKR');
   const [activeCaseId, setActiveCaseId] = useState<string | null>(() => {
     return localStorage.getItem('hcn_active_case_id');
   });
@@ -209,6 +245,13 @@ const MainContent: React.FC = () => {
     setCurrentView('plan');
   };
 
+  const handleLaunchSearch = (_specialtyCode?: string, serviceCode?: string) => {
+    if (serviceCode) {
+      setInitialServiceCode(serviceCode);
+    }
+    setCurrentView('discovery');
+  };
+
   return (
     <div>
       <NavigationBar
@@ -217,9 +260,28 @@ const MainContent: React.FC = () => {
         activeCaseId={activeCaseId}
       />
       {currentView === 'home' && <PatientHome onNavigate={setCurrentView} />}
-      {currentView === 'discovery' && (
-        <Discovery onSelectPlan={handleSelectPlan} />
+      {currentView === 'assistant' && (
+        <AssistantChat
+          onLaunchSearch={handleLaunchSearch}
+          onOpenEmergency={() => setCurrentView('emergency')}
+        />
       )}
+      {currentView === 'upload' && (
+        <DocumentUpload
+          onConfirmedService={(code) => {
+            setInitialServiceCode(code);
+            setCurrentView('discovery');
+          }}
+        />
+      )}
+      {currentView === 'discovery' && (
+        <Discovery
+          onSelectPlan={handleSelectPlan}
+          initialServiceCode={initialServiceCode}
+        />
+      )}
+      {currentView === 'nearby' && <NearbyCare />}
+      {currentView === 'emergency' && <NearbyCare initialEmergency={true} />}
       {currentView === 'plan' && activeCaseId && (
         <PlanTracker
           caseId={activeCaseId}

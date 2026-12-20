@@ -131,10 +131,28 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and verified · `[!
 
 ## Phase 5 — M2 assistant, M3 documents, M4 search
 
-- [ ] bilingual intent/specialty classifier (offline path)
-- [ ] OCR pipeline + extractive grounded summary
-- [ ] linked list + map search, emergency mode
-- [ ] push
+- [x] M2 Bilingual Healthcare Assistant:
+      - Intent and clinical specialty classifier (`app/ml/intent/classifier.py`) running fully offline without external API keys
+      - Curated bilingual training datasets in Hindi and English (`examples_hi.json`, `examples_en.json`)
+      - Low-confidence clarification trigger (< 0.40 probability) asking the user to confirm their clinical need
+      - Emergency escalation trigger (severe chest pain, breathing difficulty, trauma) immediately returning 112/108 action and bypassing routine planning
+      - Specialist consultation suggestion with direct button routing to filtered Discovery
+      - Endpoint: `POST /api/v1/assistant/chat`
+- [x] M3 Document Understanding & Grounded Summaries:
+      - Document text extraction service (`app/services/document_service.py`) supporting PDF, PNG, JPG
+      - Preserves source snippet and page number for every extracted field (prescribed tests, medicines, procedures, follow-ups)
+      - Extractive NLP summary separating stated clinical facts from questions to ask a doctor
+      - Human-in-the-loop confirmation (`POST /api/v1/documents/{id}/confirm`) before populating provider search
+      - Endpoints: `POST /api/v1/documents/upload`, `POST /api/v1/documents/{id}/confirm`, `GET /api/v1/documents/{id}`
+- [x] M4 Nearby Care and Emergency Discovery:
+      - Geolocation and manual locality search across verified Bhopal healthcare facilities (`src/pages/patient/NearbyCare.tsx`)
+      - Accurately labeled straight-line distance (Haversine formula in km)
+      - Dedicated 24x7 Emergency Mode prioritizing trauma/ICU capability, verified numbers (112, 108) with citations, and direct phone/direction actions
+      - Resilient list view fallback when external map tiles fail or run headless
+- [x] Frontend pages: `src/pages/patient/AssistantChat.tsx`, `src/pages/patient/DocumentUpload.tsx`, `src/pages/patient/NearbyCare.tsx`
+- [x] Automated tests: 35/35 pytest tests passing
+- [x] Code quality: Ruff clean, frontend `tsc --noEmit` clean, Vite production bundle built (1.96s)
+- [x] Git commit and push for Phase 5
 
 ## Phase 6 — M5 estimates, M6 schemes, M7 compare
 

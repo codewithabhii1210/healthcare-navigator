@@ -1,0 +1,93 @@
+[
+  {
+    "text": "I have severe knee pain and difficulty walking for 2 months",
+    "intent": "find_service",
+    "specialty": "orthopedics",
+    "service_code": "ORTHO-TKR",
+    "language": "en"
+  },
+  {
+    "text": "How much does total knee replacement surgery cost in Bhopal",
+    "intent": "cost_inquiry",
+    "specialty": "orthopedics",
+    "service_code": "ORTHO-TKR",
+    "language": "en"
+  },
+  {
+    "text": "Need an orthopedic doctor for joint pain consultation",
+    "intent": "find_service",
+    "specialty": "orthopedics",
+    "service_code": "ORTHO-CONSULT",
+    "language": "en"
+  },
+  {
+    "text": "Blurry vision in both eyes, need cataract checkup and phaco surgery",
+    "intent": "find_service",
+    "specialty": "ophthalmology",
+    "service_code": "EYE-CATARACT-PHACO",
+    "language": "en"
+  },
+  {
+    "text": "What is the package rate for cataract surgery with lens",
+    "intent": "cost_inquiry",
+    "specialty": "ophthalmology",
+    "service_code": "EYE-CATARACT-PHACO",
+    "language": "en"
+  },
+  {
+    "text": "Doctor prescribed MRI scan for right knee joint",
+    "intent": "find_service",
+    "specialty": "radiology",
+    "service_code": "DIAG-MRI-KNEE",
+    "language": "en"
+  },
+  {
+    "text": "Price of 1.5 Tesla MRI scan in Bhopal diagnostic centers",
+    "intent": "cost_inquiry",
+    "specialty": "radiology",
+    "service_code": "DIAG-MRI-KNEE",
+    "language": "en"
+  },
+  {
+    "text": "Where can I get a routine CBC blood test done",
+    "intent": "find_service",
+    "specialty": "pathology",
+    "service_code": "DIAG-CBC",
+    "language": "en"
+  },
+  {
+    "text": "Laparoscopic gallbladder stone removal surgery details",
+    "intent": "find_service",
+    "specialty": "general_surgery",
+    "service_code": "SURG-LAP-CHOLE",
+    "language": "en"
+  },
+  {
+    "text": "Is knee replacement covered under Ayushman Bharat PMJAY scheme",
+    "intent": "scheme_inquiry",
+    "specialty": "orthopedics",
+    "service_code": "ORTHO-TKR",
+    "language": "en"
+  },
+  {
+    "text": "Patient has severe sudden chest pain, sweating, left arm numbness emergency",
+    "intent": "emergency",
+    "specialty": "cardiology",
+    "service_code": null,
+    "language": "en"
+  },
+  {
+    "text": "Trauma road accident profuse bleeding unconscious patient need urgent hospital",
+    "intent": "emergency",
+    "specialty": "orthopedics",
+    "service_code": null,
+    "language": "en"
+  },
+  {
+    "text": "Hello what services do you provide",
+    "intent": "general_health",
+    "specialty": null,
+    "service_code": null,
+    "language": "en"
+  }
+]

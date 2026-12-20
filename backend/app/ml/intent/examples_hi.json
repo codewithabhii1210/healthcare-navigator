@@ -1,0 +1,93 @@
+[
+  {
+    "text": "मेरे घुटने में बहुत तेज दर्द है और चलने में परेशानी हो रही है",
+    "intent": "find_service",
+    "specialty": "orthopedics",
+    "service_code": "ORTHO-TKR",
+    "language": "hi"
+  },
+  {
+    "text": "घुटने का जोड़ बदलवाना है कितना खर्चा आएगा",
+    "intent": "cost_inquiry",
+    "specialty": "orthopedics",
+    "service_code": "ORTHO-TKR",
+    "language": "hi"
+  },
+  {
+    "text": "हड्डी टूट गई है और सूजन आ गई है",
+    "intent": "find_service",
+    "specialty": "orthopedics",
+    "service_code": "ORTHO-CONSULT",
+    "language": "hi"
+  },
+  {
+    "text": "आँखों में धुंधला दिख रहा है और मोतियाबिंद की जांच करानी है",
+    "intent": "find_service",
+    "specialty": "ophthalmology",
+    "service_code": "EYE-CATARACT-PHACO",
+    "language": "hi"
+  },
+  {
+    "text": "मोतियाबिंद के ऑपरेशन की दर क्या है",
+    "intent": "cost_inquiry",
+    "specialty": "ophthalmology",
+    "service_code": "EYE-CATARACT-PHACO",
+    "language": "hi"
+  },
+  {
+    "text": "डॉक्टर ने घुटने का एमआरआई कराने को कहा है",
+    "intent": "find_service",
+    "specialty": "radiology",
+    "service_code": "DIAG-MRI-KNEE",
+    "language": "hi"
+  },
+  {
+    "text": "एमआरआई स्कैन का खर्च कितना होता है",
+    "intent": "cost_inquiry",
+    "specialty": "radiology",
+    "service_code": "DIAG-MRI-KNEE",
+    "language": "hi"
+  },
+  {
+    "text": "खून की सामान्य जांच सीबीसी करवानी है",
+    "intent": "find_service",
+    "specialty": "pathology",
+    "service_code": "DIAG-CBC",
+    "language": "hi"
+  },
+  {
+    "text": "पित्त की थैली में पथरी है क्या ऑपरेशन जरूरी है",
+    "intent": "find_service",
+    "specialty": "general_surgery",
+    "service_code": "SURG-LAP-CHOLE",
+    "language": "hi"
+  },
+  {
+    "text": "आयुष्मान कार्ड में घुटने का ऑपरेशन मुफ़्त होगा क्या",
+    "intent": "scheme_inquiry",
+    "specialty": "orthopedics",
+    "service_code": "ORTHO-TKR",
+    "language": "hi"
+  },
+  {
+    "text": "मरीज को अचानक सीने में बहुत तेज दर्द हो रहा है और पसीना आ रहा है सांस नहीं आ रही",
+    "intent": "emergency",
+    "specialty": "cardiology",
+    "service_code": null,
+    "language": "hi"
+  },
+  {
+    "text": "एक्सीडेंट हो गया है बहुत खून बह रहा है तुरंत एम्बुलेंस चाहिए",
+    "intent": "emergency",
+    "specialty": "orthopedics",
+    "service_code": null,
+    "language": "hi"
+  },
+  {
+    "text": "नमस्ते कैसे हो",
+    "intent": "general_health",
+    "specialty": null,
+    "service_code": null,
+    "language": "hi"
+  }
+]

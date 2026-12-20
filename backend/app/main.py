@@ -6,6 +6,8 @@ from app.api.v1.auth import router as auth_router
 from app.api.v1.admin import router as admin_router
 from app.api.v1.journey import router as journey_router
 from app.api.v1.speech import router as speech_router
+from app.api.v1.assistant import router as assistant_router
+from app.api.v1.documents import router as documents_router
 
 app = FastAPI(
     title="Healthcare Navigator & Medical Cost Optimizer API",
@@ -29,6 +31,8 @@ app.include_router(auth_router, prefix="/api/v1")
 app.include_router(admin_router, prefix="/api/v1")
 app.include_router(journey_router, prefix="/api/v1")
 app.include_router(speech_router, prefix="/api/v1")
+app.include_router(assistant_router, prefix="/api/v1")
+app.include_router(documents_router, prefix="/api/v1")
 
 
 @app.get("/health")
