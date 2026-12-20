@@ -1,0 +1,103 @@
+# ------------------------------------------------------------------
+# healthcare-navigator .gitignore
+# Secrets, private data, build output and large model binaries are
+# NEVER committed. .env.example (keys only) IS committed.
+# ------------------------------------------------------------------
+
+# ---- secrets & local config ----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets.*
+credentials.*
+*.token
+
+# ---- python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.tox/
+.ipynb_checkpoints/
+
+# ---- ML artifacts (regenerate with scripts/train_all.py) ----
+# Small JSON metrics/dataset cards are committed; binaries are not.
+*.joblib
+*.pkl
+*.pickle
+*.onnx
+*.pt
+*.pth
+*.bin
+*.gguf
+*.safetensors
+!backend/app/ml/**/README.md
+
+# ---- downloaded / external data ----
+backend/imports/cache/
+backend/imports/raw/
+*.osm.pbf
+*.osm.bz2
+
+# ---- OCR & speech model files (downloaded by setup scripts) ----
+tessdata/
+*.traineddata
+models/vosk-*/
+*.zip
+*.7z
+
+# ---- node ----
+node_modules/
+dist/
+.vite/
+coverage/
+*.tsbuildinfo
+
+# ---- uploaded documents: private, never in git ----
+uploads/
+backend/uploads/
+storage/
+*.pdf
+*.jpg
+*.jpeg
+*.png
+!docs/screenshots/*.png
+!frontend/public/**
+
+# ---- test / browser output ----
+test-results/
+playwright-report/
+blob-report/
+.playwright/
+e2e/.artifacts/
+junit*.xml
+
+# ---- logs & runtime ----
+*.log
+logs/
+*.pid
+*.sock
+tmp/
+.cache/
+
+# ---- editors / OS ----
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
