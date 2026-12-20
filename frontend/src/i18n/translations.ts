@@ -36,6 +36,9 @@ const en = {
   btn_guest_search: 'Continue as Guest (No login required)',
   guest_hint:
     "Looking for emergency care or quick price estimates? You don't need an account.",
+  demo_accounts: 'Quick Demo Logins:',
+  demo_patient_btn: 'Patient Demo',
+  demo_admin_btn: 'Admin Demo',
 
   need_help: 'Need help navigating?',
   help_text:
@@ -303,6 +306,9 @@ const hi: TranslationDict = {
   btn_guest_search: 'अतिथि के रूप में खोजें (लॉग इन की आवश्यकता नहीं)',
   guest_hint:
     'आपातकालीन देखभाल या त्वरित खर्च अनुमान चाहिए? खाते की आवश्यकता नहीं है।',
+  demo_accounts: 'त्वरित डेमो लॉगिन:',
+  demo_patient_btn: 'डेमो मरीज़',
+  demo_admin_btn: 'डेमो एडमिन',
 
   need_help: 'सहायता चाहिए?',
   help_text:

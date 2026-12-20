@@ -33,6 +33,20 @@ export const Login: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const handleQuickDemo = (demoRole: 'patient' | 'admin') => {
+    setIsRegister(false);
+    setError(null);
+    if (demoRole === 'patient') {
+      setRole('patient');
+      setEmail('demo.patient@swasthya.local');
+      setPassword('DemoPatient123!');
+    } else {
+      setRole('admin');
+      setEmail('admin@navigator.local');
+      setPassword('AdminSecurePass2026!');
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -286,6 +300,31 @@ export const Login: React.FC = () => {
                   <label htmlFor="terms" className="text-xs text-slate-600 leading-tight">
                     {t.label_terms}
                   </label>
+                </div>
+              )}
+
+              {/* Quick Demo Autofill */}
+              {!isRegister && (
+                <div className="pt-1 pb-1">
+                  <span className="block text-[11px] font-semibold text-slate-500 mb-1.5">
+                    {t.demo_accounts}
+                  </span>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleQuickDemo('patient')}
+                      className="touch-target px-2.5 py-2 text-xs font-semibold rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 transition text-center shadow-xs"
+                    >
+                      👤 {t.demo_patient_btn}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleQuickDemo('admin')}
+                      className="touch-target px-2.5 py-2 text-xs font-semibold rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 transition text-center shadow-xs"
+                    >
+                      🛡️ {t.demo_admin_btn}
+                    </button>
+                  </div>
                 </div>
               )}
 
