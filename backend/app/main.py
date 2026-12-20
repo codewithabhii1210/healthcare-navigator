@@ -1,0 +1,46 @@
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.core.config import settings
+from app.api.v1.auth import router as auth_router
+from app.api.v1.admin import router as admin_router
+
+app = FastAPI(
+    title="Healthcare Navigator & Medical Cost Optimizer API",
+    description="Transparent, bilingual healthcare navigation and medical cost optimization for Tier 2/3 Indian cities.",
+    version="1.0.0",
+    docs_url="/docs" if settings.APP_DEBUG else None,
+    redoc_url="/redoc" if settings.APP_DEBUG else None,
+)
+
+# CORS configuration
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Mount versioned API routes
+app.include_router(auth_router, prefix="/api/v1")
+app.include_router(admin_router, prefix="/api/v1")
+
+
+@app.get("/health")
+def healthcheck():
+    return {
+        "status": "healthy",
+        "app": settings.APP_NAME,
+        "env": settings.APP_ENV,
+    }
+
+
+@app.get("/api/v1/health")
+def api_healthcheck():
+    return {
+        "status": "healthy",
+        "version": "1.0.0",
+        "speech_fallback": settings.SPEECH_FALLBACK_PROVIDER,
+        "ocr_available": True,
+    }

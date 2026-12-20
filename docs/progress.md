@@ -54,12 +54,21 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and verified · `[!
 
 ## Phase 1 — Scaffold, auth, catalog
 
-- [ ] pinned dependency files (backend + frontend)
-- [ ] Alembic migrations for the full schema
-- [ ] secure first-admin setup command
-- [ ] patient / admin sessions, CSRF, rate limits
-- [ ] admin catalog CRUD
-- [ ] push
+- [x] Pinned dependency files (`backend/requirements.txt`, `backend/requirements-dev.txt`, `frontend/package.json`)
+- [x] Complete database schema (17 tables) with Alembic migration `902ccdeab7ad_initial_schema.py`
+- [x] Repeatable reset command `scripts/reset.py` (drops tables, re-runs migrations)
+- [x] Secure first-admin bootstrap command `scripts/create_admin.py` (Argon2 hashing, audit logged, no secrets in chat)
+- [x] Session authentication, double-submit CSRF cookie protection, in-memory sliding window rate limits
+- [x] Role-based authorization (`patient` vs `admin`) with owner-level isolation
+- [x] Admin catalog management endpoints (`/api/v1/admin/facilities`, `/services`, `/prices`, `/schemes`, `/sources`, `/audit-logs`)
+- [x] Visual reference faithful UI (Priority 1):
+      - Slim white header with brand left, bilingual language toggle (`en`/`hi`), and emergency call button right
+      - Very light mint-to-blue gradient background
+      - Left column: bold navy headline with teal highlight, plain-language description, custom SVG family healthcare consultation illustration, 3-point verified trust badges
+      - Right column: rounded sign-in card, portal selector (patient vs admin), tabs (sign-in vs new registration), labeled input fields, error display beside field, large teal primary button, guest search bypass ("Continue as Guest")
+- [x] Automated tests: 15/15 pytest API and unit tests passing
+- [x] Code quality: Ruff lint clean (0 errors), frontend TypeScript `tsc --noEmit` clean, Vite production bundle built (1.74s)
+- [x] Git commit and push for Phase 1
 
 ## Phase 2 — Real data and source register
 

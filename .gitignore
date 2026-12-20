@@ -93,6 +93,9 @@ logs/
 *.sock
 tmp/
 .cache/
+*.db
+*.sqlite
+*.sqlite3
 
 # ---- editors / OS ----
 .vscode/*

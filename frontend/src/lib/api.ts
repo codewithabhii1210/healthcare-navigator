@@ -1,0 +1,73 @@
+// frontend/src/lib/api.ts
+// Handles typed API requests, CSRF double-submit tokens, and cookie sessions.
+
+let csrfTokenCache: string | null = null;
+
+export async function fetchCsrfToken(): Promise<string> {
+  if (csrfTokenCache) return csrfTokenCache;
+  try {
+    const res = await fetch('/api/v1/auth/csrf', { credentials: 'include' });
+    if (res.ok) {
+      const data = await res.json();
+      csrfTokenCache = data.csrf_token;
+      return data.csrf_token;
+    }
+  } catch (e) {
+    console.error('Failed to fetch CSRF token:', e);
+  }
+  return '';
+}
+
+export function getCsrfFromCookie(): string {
+  const match = document.cookie.match(/hcn_csrf=([^;]+)/);
+  if (match) {
+    return decodeURIComponent(match[1]);
+  }
+  return csrfTokenCache || '';
+}
+
+export async function apiRequest<T = any>(
+  endpoint: string,
+  options: RequestInit = {}
+): Promise<{ data?: T; error?: string; status: number }> {
+  const headers = new Headers(options.headers || {});
+  
+  if (!headers.has('Content-Type') && !(options.body instanceof FormData)) {
+    headers.set('Content-Type', 'application/json');
+  }
+
+  // Include CSRF token on mutating requests
+  const method = (options.method || 'GET').toUpperCase();
+  if (['POST', 'PUT', 'DELETE', 'PATCH'].includes(method)) {
+    const csrf = getCsrfFromCookie();
+    if (csrf) {
+      headers.set('X-CSRF-Token', csrf);
+    }
+  }
+
+  try {
+    const res = await fetch(endpoint, {
+      ...options,
+      headers,
+      credentials: 'include',
+    });
+
+    const status = res.status;
+    let data: any = null;
+    const contentType = res.headers.get('content-type') || '';
+    if (contentType.includes('application/json')) {
+      data = await res.json();
+    } else {
+      data = await res.text();
+    }
+
+    if (!res.ok) {
+      const errorMsg = data?.detail || data?.message || `Request failed with status ${status}`;
+      return { error: typeof errorMsg === 'string' ? errorMsg : JSON.stringify(errorMsg), status };
+    }
+
+    return { data, status };
+  } catch (err: any) {
+    return { error: err?.message || 'Network error connecting to API', status: 0 };
+  }
+}
