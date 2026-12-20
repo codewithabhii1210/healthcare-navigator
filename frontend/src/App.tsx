@@ -9,6 +9,7 @@ import { PlanTracker } from './pages/patient/PlanTracker';
 import { AssistantChat } from './pages/patient/AssistantChat';
 import { DocumentUpload } from './pages/patient/DocumentUpload';
 import { NearbyCare } from './pages/patient/NearbyCare';
+import { AdminDashboard } from './pages/admin/AdminDashboard';
 import {
   Stethoscope,
   FileText,
@@ -19,6 +20,7 @@ import {
   CalendarCheck,
   MapPin,
   Bot,
+  ShieldCheck,
 } from 'lucide-react';
 
 interface PatientHomeProps {
@@ -157,7 +159,8 @@ const NavigationBar: React.FC<{
   currentView: string;
   onNavigate: (view: string) => void;
   activeCaseId: string | null;
-}> = ({ currentView, onNavigate, activeCaseId }) => {
+  isAdmin: boolean;
+}> = ({ currentView, onNavigate, activeCaseId, isAdmin }) => {
   return (
     <nav className="bg-white border-b border-slate-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center space-x-1 sm:space-x-4 h-12 overflow-x-auto">
@@ -222,6 +225,20 @@ const NavigationBar: React.FC<{
             <span>My Plan</span>
           </button>
         )}
+
+        {isAdmin && (
+          <button
+            onClick={() => onNavigate('admin')}
+            className={`touch-target flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition ${
+              currentView === 'admin'
+                ? 'text-amber-800 bg-amber-50 border border-amber-300'
+                : 'text-amber-700 hover:text-amber-900'
+            }`}
+          >
+            <ShieldCheck className="w-4 h-4" />
+            <span>Admin</span>
+          </button>
+        )}
       </div>
     </nav>
   );
@@ -258,6 +275,7 @@ const MainContent: React.FC = () => {
         currentView={currentView}
         onNavigate={setCurrentView}
         activeCaseId={activeCaseId}
+        isAdmin={user?.role === 'admin'}
       />
       {currentView === 'home' && <PatientHome onNavigate={setCurrentView} />}
       {currentView === 'assistant' && (
@@ -282,6 +300,7 @@ const MainContent: React.FC = () => {
       )}
       {currentView === 'nearby' && <NearbyCare />}
       {currentView === 'emergency' && <NearbyCare initialEmergency={true} />}
+      {currentView === 'admin' && user?.role === 'admin' && <AdminDashboard />}
       {currentView === 'plan' && activeCaseId && (
         <PlanTracker
           caseId={activeCaseId}

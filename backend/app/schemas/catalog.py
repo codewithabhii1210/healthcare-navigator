@@ -86,7 +86,7 @@ class PriceRecordBase(BaseModel):
     upper_paise: int = Field(..., ge=0)
     inclusions: List[str] = []
     exclusions: List[str] = []
-    possible_extras: List[str] = []
+    possible_extras: List[Any] = []
     evidence_quality: str = "indicative"
     sample_count: int = 1
     is_active: bool = True
@@ -104,7 +104,7 @@ class PriceRecordUpdate(BaseModel):
     upper_paise: Optional[int] = None
     inclusions: Optional[List[str]] = None
     exclusions: Optional[List[str]] = None
-    possible_extras: Optional[List[str]] = None
+    possible_extras: Optional[List[Any]] = None
     evidence_quality: Optional[str] = None
     is_active: Optional[bool] = None
 

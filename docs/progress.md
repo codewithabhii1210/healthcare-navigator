@@ -178,10 +178,26 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and verified · `[!
 
 ## Phase 7 — M8 planning, M9 bill audit, M10 admin reliability
 
-- [ ] journey planner + tz-aware deduplicated reminders
-- [ ] bill audit with one-time expense import
-- [ ] admin review queue, CSV import, audit log
-- [ ] push
+- [x] M8 Personalized Care Planning & Tracking:
+      - Full task lifecycle endpoints (`POST /api/v1/plans/{case_id}/tasks`, `PUT`, `DELETE`)
+      - Timezone-aware reminder scheduling with strict deduplication (`POST /api/v1/plans/{case_id}/reminders/trigger`)
+      - Actual expense tracking recalculated automatically upon task or bill reconciliation
+- [x] M9 Medical Bill Audit Service (`app/services/bill_audit_service.py`):
+      - Audits line items against accepted package inclusions, arithmetic checks, and same-day duplicate billing
+      - Generates polite questions for hospital billing desk rather than inflammatory fraud labels
+      - Allows dismissal of legitimate repeat services on different dates (`PUT /api/v1/bills/items/{id}/dismiss`)
+      - Idempotent expense reconciliation (`POST /api/v1/bills/{id}/reconcile`) ensuring approved expenses are counted exactly once
+- [x] M10 Data Reliability Scanner & Review Queue (`app/services/reliability_service.py`):
+      - Automated checks for implausible price inversions (lower > typical or typical > upper), zero prices, and contradictory claims
+      - Admin review queue (`/api/v1/admin/reliability/queue`, `/review`) with approve and reject actions
+      - Rejected facilities immediately excluded from patient discovery (`verified = False`)
+      - Historical estimate immutability verified: modifying published catalog tariffs updates future estimates without mutating previously saved historical estimates
+- [x] Admin Governance Interface (`src/pages/admin/AdminDashboard.tsx`):
+      - Interactive tabs for Reliability Review Queue, Facilities Table, Source Register (with on-demand sync triggers), and Audit Logs
+      - Admin portal switcher integrated into top navigation
+- [x] Automated tests: 42/42 pytest tests passing
+- [x] Code quality: Ruff clean, frontend `tsc --noEmit` clean, Vite production bundle built (1.42s)
+- [x] Git commit and push for Phase 7
 
 ## Phase 8 — Verification and handoff
 

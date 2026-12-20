@@ -1,6 +1,7 @@
 from typing import List, Optional
 from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, status
+from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
@@ -10,6 +11,10 @@ from app.models.facility import Facility, Service
 from app.models.pricing import PriceRecord, Scheme
 from app.models.source import SourceRegister
 from app.models.audit import AuditLog
+from app.services.reliability_service import (
+    scan_data_reliability_anomalies,
+    apply_reliability_action,
+)
 from app.schemas.catalog import (
     FacilityCreate,
     FacilityUpdate,
@@ -314,6 +319,38 @@ def update_scheme(
     db.commit()
     db.refresh(scheme)
     return scheme
+
+
+class ReliabilityReviewRequest(BaseModel):
+    entity_type: str  # 'facility' | 'price'
+    entity_id: int
+    action: str  # 'approve' | 'reject' | 'deactivate'
+
+
+# ---- RELIABILITY QUEUE ----
+@router.get("/reliability/queue")
+def get_reliability_queue(db: Session = Depends(get_db)):
+    """Runs automated checks for contradictory claims, implausible prices, and missing provenance."""
+    return scan_data_reliability_anomalies(db)
+
+
+@router.post("/reliability/review")
+def review_reliability_anomaly(
+    req: ReliabilityReviewRequest,
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    try:
+        res = apply_reliability_action(
+            db=db,
+            admin_id=admin.id,
+            entity_type=req.entity_type,
+            entity_id=req.entity_id,
+            action=req.action,
+        )
+        return res
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
 
 # ---- ML EVALUATION ----

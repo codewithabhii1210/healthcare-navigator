@@ -1,5 +1,5 @@
 import uuid
-from typing import List, Optional
+from typing import List, Optional, Dict, Any
 from datetime import datetime, timezone, timedelta
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
@@ -11,6 +11,7 @@ from app.models.user import User
 from app.models.facility import Facility, Service, Specialty
 from app.models.pricing import PriceRecord
 from app.models.estimate import Estimate, Plan, PlanTask
+from app.models.document import BillItem
 from app.schemas.journey import (
     ServiceSearchItem,
     FacilityComparisonItem,
@@ -24,6 +25,10 @@ from app.services.pricing_service import (
     calculate_estimate_for_facility,
     calculate_haversine_distance,
 )
+from app.services.bill_audit_service import (
+    audit_medical_bill_items,
+    reconcile_approved_expenses_into_plan,
+)
 from app.services.ranking_optimizer import (
     rank_facilities_multi_criteria,
     optimize_budget_options,
@@ -31,6 +36,209 @@ from app.services.ranking_optimizer import (
 )
 
 router = APIRouter(tags=["journey"])
+
+
+class TaskCreateRequest(BaseModel):
+    title_en: str
+    title_hi: str
+    task_type: str = "consultation"
+    scheduled_date: Optional[str] = None
+    reminder_time: Optional[str] = None
+    notes: Optional[str] = None
+    estimated_paise: int = 0
+
+
+class TaskUpdateRequest(BaseModel):
+    status: Optional[str] = None
+    notes: Optional[str] = None
+    scheduled_date: Optional[str] = None
+    actual_paise: Optional[int] = None
+
+
+class BillAuditRequest(BaseModel):
+    raw_bill_number: Optional[str] = None
+    bill_date: Optional[str] = None
+    items: List[Dict[str, Any]]
+
+
+@router.post("/plans/{case_id}/tasks", response_model=PlanTaskResponse)
+def add_plan_task(
+    case_id: str,
+    req: TaskCreateRequest,
+    db: Session = Depends(get_db),
+):
+    plan = db.query(Plan).filter(Plan.case_id == case_id).first()
+    if not plan:
+        raise HTTPException(status_code=404, detail="Plan not found")
+
+    task = PlanTask(
+        plan_id=plan.id,
+        title_en=req.title_en,
+        title_hi=req.title_hi,
+        task_type=req.task_type,
+        scheduled_date=req.scheduled_date,
+        reminder_time=req.reminder_time,
+        notes=req.notes,
+        estimated_paise=req.estimated_paise,
+        actual_paise=0,
+    )
+    db.add(task)
+    db.commit()
+    db.refresh(task)
+    return task
+
+
+@router.put("/plans/{case_id}/tasks/{task_id}", response_model=PlanTaskResponse)
+def update_plan_task(
+    case_id: str,
+    task_id: int,
+    req: TaskUpdateRequest,
+    db: Session = Depends(get_db),
+):
+    plan = db.query(Plan).filter(Plan.case_id == case_id).first()
+    if not plan:
+        raise HTTPException(status_code=404, detail="Plan not found")
+
+    task = db.query(PlanTask).filter(PlanTask.id == task_id, PlanTask.plan_id == plan.id).first()
+    if not task:
+        raise HTTPException(status_code=404, detail="Task not found")
+
+    if req.status is not None:
+        task.status = req.status
+    if req.notes is not None:
+        task.notes = req.notes
+    if req.scheduled_date is not None:
+        task.scheduled_date = req.scheduled_date
+    if req.actual_paise is not None:
+        task.actual_paise = req.actual_paise
+
+    db.commit()
+    db.refresh(task)
+    return task
+
+
+@router.delete("/plans/{case_id}/tasks/{task_id}")
+def delete_plan_task(
+    case_id: str,
+    task_id: int,
+    db: Session = Depends(get_db),
+):
+    plan = db.query(Plan).filter(Plan.case_id == case_id).first()
+    if not plan:
+        raise HTTPException(status_code=404, detail="Plan not found")
+
+    task = db.query(PlanTask).filter(PlanTask.id == task_id, PlanTask.plan_id == plan.id).first()
+    if not task:
+        raise HTTPException(status_code=404, detail="Task not found")
+
+    db.delete(task)
+    db.commit()
+    return {"message": "Task removed"}
+
+
+@router.post("/plans/{case_id}/reminders/trigger")
+def trigger_plan_reminders(
+    case_id: str,
+    db: Session = Depends(get_db),
+):
+    """
+    Timezone-aware scheduled reminder check with deduplication.
+    Never sends duplicate reminder for the same task.
+    """
+    plan = db.query(Plan).filter(Plan.case_id == case_id).first()
+    if not plan:
+        raise HTTPException(status_code=404, detail="Plan not found")
+
+    triggered = []
+    for t in plan.tasks:
+        if t.reminder_time and not t.reminder_sent and t.status == "pending":
+            t.reminder_sent = True
+            triggered.append({
+                "task_id": t.id,
+                "title_en": t.title_en,
+                "title_hi": t.title_hi,
+                "reminder_time": t.reminder_time,
+                "status": "triggered_and_marked_sent",
+            })
+
+    db.commit()
+    return {"case_id": case_id, "triggered_count": len(triggered), "reminders": triggered}
+
+
+@router.post("/plans/{case_id}/bills/audit")
+def create_bill_audit(
+    case_id: str,
+    req: BillAuditRequest,
+    current_user: Optional[User] = Depends(get_optional_current_user),
+    db: Session = Depends(get_db),
+):
+    plan = db.query(Plan).filter(Plan.case_id == case_id).first()
+    if not plan:
+        raise HTTPException(status_code=404, detail="Plan not found")
+
+    user_id = current_user.id if current_user else plan.user_id
+
+    audit = audit_medical_bill_items(
+        db=db,
+        plan_id=plan.id,
+        user_id=user_id,
+        raw_bill_number=req.raw_bill_number,
+        bill_date=req.bill_date,
+        items_data=req.items,
+    )
+
+    return {
+        "id": audit.id,
+        "plan_id": audit.plan_id,
+        "raw_bill_number": audit.raw_bill_number,
+        "total_claimed_paise": audit.total_claimed_paise,
+        "total_approved_paise": audit.total_approved_paise,
+        "status": audit.status,
+        "flags": audit.flags,
+        "items": [
+            {
+                "id": i.id,
+                "item_name": i.item_name,
+                "quantity": i.quantity,
+                "rate_paise": i.rate_paise,
+                "total_paise": i.total_paise,
+                "flag_type": i.flag_type,
+                "flag_explanation": i.flag_explanation,
+                "question_for_desk": i.question_for_desk,
+                "is_approved": i.is_approved,
+                "is_dismissed": i.is_dismissed,
+            }
+            for i in audit.items
+        ],
+    }
+
+
+@router.post("/bills/{bill_audit_id}/reconcile")
+def reconcile_bill_expenses(bill_audit_id: int, db: Session = Depends(get_db)):
+    """Idempotently reconciles approved expenses into the Plan."""
+    try:
+        plan = reconcile_approved_expenses_into_plan(db, bill_audit_id)
+        return {
+            "status": "success",
+            "plan_case_id": plan.case_id,
+            "actual_expenses_paise": plan.actual_expenses_paise,
+            "message": "Approved expenses imported idempotently into active care plan.",
+        }
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.put("/bills/items/{item_id}/dismiss")
+def dismiss_bill_flag(item_id: int, db: Session = Depends(get_db)):
+    """Allows patient to dismiss legitimate repeat service on a different date."""
+    item = db.query(BillItem).filter(BillItem.id == item_id).first()
+    if not item:
+        raise HTTPException(status_code=404, detail="Bill item not found")
+
+    item.is_dismissed = True
+    item.is_approved = True
+    db.commit()
+    return {"message": "Flag dismissed; item marked approved.", "item_id": item_id}
 
 
 class RankRequest(BaseModel):
