@@ -56,15 +56,17 @@ with sync_playwright() as p:
     page.goto(BASE, wait_until="networkidle", timeout=20000)
     page.wait_for_timeout(600)
 
-    # Switch to Hindi first (persists in localStorage)
-    page.click("button[aria-label*='Hindi']")
-    page.wait_for_timeout(400)
+    # Ensure in Hindi mode
+    if page.locator("button[aria-label*='Hindi']").count() > 0:
+        page.click("button[aria-label*='Hindi']")
+        page.wait_for_timeout(400)
     body = txt(page)
-    print("LOGIN hi:", "स्वास्थ्य सहायक" in body and "पोर्टल प्रवेश" in body)
+    print("LOGIN/HOME hi:", "स्वास्थ्य सहायक" in body)
 
-    # Guest
-    page.click("button:has-text('अतिथि')")
-    page.wait_for_timeout(900)
+    # Guest button if on login page
+    if page.locator("button:has-text('अतिथि')").count() > 0:
+        page.click("button:has-text('अतिथि')")
+        page.wait_for_timeout(900)
 
     # Home
     body = txt(page)
@@ -92,6 +94,9 @@ with sync_playwright() as p:
     page.goto(BASE, wait_until="networkidle", timeout=20000)
     page.wait_for_timeout(600)
     try:
+        if page.locator("button:has-text('लॉग इन')").count() > 0:
+            page.locator("button:has-text('लॉग इन')").first.click()
+            page.wait_for_timeout(600)
         page.click("button:has-text('व्यवस्थापक पोर्टल')", timeout=4000)
         page.fill("form input[type='password']", "AdminSecurePass2026!")
         page.fill("form input:not([type='password']):not([type='checkbox']):not([type='submit'])", "admin@navigator.local")

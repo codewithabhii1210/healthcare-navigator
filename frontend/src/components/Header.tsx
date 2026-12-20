@@ -1,13 +1,15 @@
 import React from 'react';
 import { useLanguage } from '../i18n/LanguageContext';
 import { useAuth } from '../lib/AuthContext';
-import { Activity, PhoneCall, Globe, LogOut } from 'lucide-react';
+import { Activity, PhoneCall, Globe, LogOut, LogIn } from 'lucide-react';
 
 interface HeaderProps {
   onOpenEmergency?: () => void;
+  onOpenLogin?: () => void;
+  onGoHome?: () => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({ onOpenEmergency }) => {
+export const Header: React.FC<HeaderProps> = ({ onOpenEmergency, onOpenLogin, onGoHome }) => {
   const { language, toggleLanguage, t } = useLanguage();
   const { user, logout } = useAuth();
 
@@ -15,7 +17,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenEmergency }) => {
     <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b border-slate-200 shadow-xs">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
         {/* Brand Left */}
-        <div className="flex items-center space-x-3 cursor-pointer">
+        <div onClick={onGoHome} className="flex items-center space-x-3 cursor-pointer">
           <div className="w-10 h-10 rounded-xl bg-teal-600 flex items-center justify-center text-white shadow-sm shadow-teal-700/20">
             <Activity className="w-6 h-6 stroke-[2.5]" />
           </div>
@@ -56,6 +58,18 @@ export const Header: React.FC<HeaderProps> = ({ onOpenEmergency }) => {
             <PhoneCall className="w-4 h-4 text-rose-600 animate-pulse" />
             <span className="whitespace-nowrap">{t.emergency_call}</span>
           </button>
+
+          {/* Login button if guest / not logged in */}
+          {!user && onOpenLogin && (
+            <button
+              onClick={onOpenLogin}
+              className="touch-target flex items-center space-x-1 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-teal-800 bg-teal-50 hover:bg-teal-100 border border-teal-200 transition"
+              title={t.tab_signin}
+            >
+              <LogIn className="w-4 h-4 text-teal-700" />
+              <span>{t.tab_signin}</span>
+            </button>
+          )}
 
           {/* User state if logged in */}
           {user && (

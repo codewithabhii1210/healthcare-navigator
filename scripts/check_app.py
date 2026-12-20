@@ -36,28 +36,21 @@ with sync_playwright() as p:
 
     page.goto(BASE, wait_until="networkidle", timeout=20000)
     page.wait_for_timeout(800)
-    dump(page, "1. LOGIN PAGE")
+    dump(page, "1. RURAL-FRIENDLY HOME PAGE")
 
-    # Guest access
+    # Try to open login card
     try:
-        page.click("button:has-text('Continue as Guest')", timeout=5000)
-        page.wait_for_timeout(2000)
-        dump(page, "2. AFTER GUEST")
+        if page.locator("button:has-text('लॉग इन')").count() > 0:
+            page.locator("button:has-text('लॉग इन')").first.click()
+            page.wait_for_timeout(600)
+            dump(page, "2. LOGIN VIEW")
+            page.fill("form input[type='password']", "AdminSecurePass2026!", timeout=4000)
+            page.fill("form input:not([type='password']):not([type='checkbox']):not([type='submit'])", "admin@navigator.local")
+            page.click("button[type='submit']")
+            page.wait_for_timeout(2500)
+            dump(page, "3. AFTER ADMIN LOGIN")
     except Exception as ex:
-        print("GUEST CLICK FAILED:", ex)
-
-    # Try to sign in as admin
-    page.goto(BASE, wait_until="networkidle", timeout=20000)
-    page.wait_for_timeout(800)
-    try:
-        page.fill("input[type='text'], input[name*='email'], input[placeholder*='Email']", "admin@navigator.local", timeout=4000)
-        page.fill("input[type='password']", "AdminSecurePass2026!", timeout=4000)
-        page.click("button[type='submit'], button:has-text('Sign In')", timeout=5000)
-        page.wait_for_timeout(2500)
-        dump(page, "3. AFTER ADMIN LOGIN")
-    except Exception as ex:
-        print("ADMIN LOGIN FAILED:", ex)
-        dump(page, "3b. LOGIN STATE")
+        print("LOGIN FLOW FAILED:", ex)
 
     print("\n===== CONSOLE / PAGE ERRORS =====")
     if not errors:

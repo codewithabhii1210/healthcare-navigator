@@ -12,10 +12,15 @@ import {
   Sparkles,
   ShieldCheck,
   Languages,
+  ArrowLeft,
 } from 'lucide-react';
 import { VoiceField } from '../../components/VoiceField';
 
-export const Login: React.FC = () => {
+export interface LoginProps {
+  onBack?: () => void;
+}
+
+export const Login: React.FC<LoginProps> = ({ onBack }) => {
   const { t } = useLanguage();
   const { login, register, setGuestMode } = useAuth();
 
@@ -69,11 +74,15 @@ export const Login: React.FC = () => {
         });
         if (!res.success) {
           setError(res.error || 'Registration failed');
+        } else if (onBack) {
+          onBack();
         }
       } else {
         const res = await login(email, password);
         if (!res.success) {
           setError(res.error || 'Login failed');
+        } else if (onBack) {
+          onBack();
         }
       }
     } catch (err: any) {
@@ -167,6 +176,17 @@ export const Login: React.FC = () => {
         {/* Right column: Rounded Sign-in / Registration card */}
         <div className="lg:col-span-6 w-full max-w-md mx-auto order-1 lg:order-2">
           <div className="bg-white rounded-2xl shadow-xl shadow-teal-900/5 border border-slate-200/90 p-6 sm:p-8">
+            {onBack && (
+              <button
+                type="button"
+                onClick={onBack}
+                className="touch-target mb-4 inline-flex items-center space-x-1.5 text-xs font-semibold text-teal-700 hover:text-teal-900 bg-teal-50 hover:bg-teal-100 px-3 py-1.5 rounded-lg border border-teal-200 transition"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>{t.back_to_home}</span>
+              </button>
+            )}
+
             {/* Card Header & Tabs */}
             <div className="space-y-4 mb-6">
               <div className="flex items-center justify-between">
@@ -343,7 +363,10 @@ export const Login: React.FC = () => {
               <p className="text-xs text-slate-500">{t.guest_hint}</p>
               <button
                 type="button"
-                onClick={() => setGuestMode(true)}
+                onClick={() => {
+                  setGuestMode(true);
+                  if (onBack) onBack();
+                }}
                 className="touch-target w-full py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-semibold rounded-xl transition flex items-center justify-center space-x-2"
               >
                 <Search className="w-4 h-4 text-slate-600" />

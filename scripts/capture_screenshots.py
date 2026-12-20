@@ -46,21 +46,22 @@ def capture_all_screenshots():
         with sync_playwright() as p:
             browser = p.chromium.launch(executable_path=CHROME_PATH, headless=True)
 
-            # 1. Desktop 1440px English
+            # 1. Desktop 1440px Hindi (Default rural-first landing)
             ctx_1440 = browser.new_context(viewport={"width": 1440, "height": 900})
             page = ctx_1440.new_page()
             page.goto("http://localhost:5173")
             page.wait_for_timeout(1000)
-            page.screenshot(path=os.path.join(SCREENSHOTS_DIR, "screenshot_1440_en.png"))
-            print("[+] Saved screenshot_1440_en.png")
-
-            # 2. Desktop 1440px Hindi
-            page.click("text=हिंदी")
-            page.wait_for_timeout(500)
             page.screenshot(path=os.path.join(SCREENSHOTS_DIR, "screenshot_1440_hi.png"))
             print("[+] Saved screenshot_1440_hi.png")
 
-            # 3. Mobile 360px English (Guest Search)
+            # 2. Desktop 1440px English
+            if page.locator("text=English").count() > 0:
+                page.click("text=English")
+                page.wait_for_timeout(500)
+            page.screenshot(path=os.path.join(SCREENSHOTS_DIR, "screenshot_1440_en.png"))
+            print("[+] Saved screenshot_1440_en.png")
+
+            # 3. Mobile 360px
             ctx_360 = browser.new_context(viewport={"width": 360, "height": 740})
             page_m = ctx_360.new_page()
             page_m.goto("http://localhost:5173")
@@ -68,13 +69,14 @@ def capture_all_screenshots():
             page_m.screenshot(path=os.path.join(SCREENSHOTS_DIR, "screenshot_360_en.png"))
             print("[+] Saved screenshot_360_en.png")
 
-            # Click guest access on mobile
-            page_m.click("button:has-text('Continue as Guest')")
-            page_m.wait_for_timeout(1000)
+            # Mobile home with service selection
+            if page_m.locator("button", has_text="घुटने").count() > 0:
+                page_m.locator("button", has_text="घुटने").click()
+                page_m.wait_for_timeout(1000)
             page_m.screenshot(path=os.path.join(SCREENSHOTS_DIR, "screenshot_mobile_home_360.png"))
             print("[+] Saved screenshot_mobile_home_360.png")
 
-            # 4. Tablet 768px English
+            # 4. Tablet 768px
             ctx_768 = browser.new_context(viewport={"width": 768, "height": 1024})
             page_t = ctx_768.new_page()
             page_t.goto("http://localhost:5173")

@@ -90,6 +90,27 @@ const en = {
   call_108: 'Call 108 Ambulance',
   find_emergency: 'Find Emergency Centers',
 
+  quick_voice_label: 'Ask by speaking or tapping common treatments:',
+  quick_voice_hint: 'Speak or tap to check doctor fees and hospital packages instantly',
+  chip_knee: '🦴 Knee Pain / Surgery',
+  chip_cataract: '👁️ Cataract Eye Surgery',
+  chip_mri: '🩻 MRI / CT Scan',
+  chip_blood: '🩸 Blood Test (CBC)',
+  chip_gallbladder: '🪨 Gallbladder Stones',
+  chip_consult: '👨‍⚕️ Specialist Consultation',
+
+  home4_title: '4. Nearby & Emergency Hospitals',
+  home4_desc:
+    'Find verified hospitals in Bhopal with 24x7 emergency, ICU, contact numbers, and road directions.',
+  home4_btn: 'View Hospitals & Centers →',
+
+  pmjay_banner_title: 'Have an Ayushman Bharat Card (PM-JAY)?',
+  pmjay_banner_desc:
+    'Get free treatment up to ₹5 Lakh at empaneled hospitals including Chirayu and AIIMS Bhopal. Check free package benefits.',
+  pmjay_banner_btn: 'View Ayushman Packages →',
+  helpline_104: 'Call 104 (Health Advice)',
+  back_to_home: '← Back to Home',
+
   // Discovery
   disc_eyebrow: 'Discovery & Cost Comparison / अस्पताल एवं खर्च तुलना',
   disc_title: 'Find Facilities & Verified Pricing',
@@ -359,6 +380,27 @@ const hi: TranslationDict = {
   call_112: '112 पर कॉल करें',
   call_108: '108 एम्बुलेंस',
   find_emergency: 'आपातकालीन केंद्र खोजें',
+
+  quick_voice_label: 'बोलकर पूछें या मुख्य इलाज चुनें:',
+  quick_voice_hint: 'माइक दबाकर बोलें या नीचे दिए गए बटन पर टैप करें:',
+  chip_knee: '🦴 घुटने का दर्द व ऑपरेशन',
+  chip_cataract: '👁️ मोतियाबिंद ऑपरेशन',
+  chip_mri: '🩻 एमआरआई / सीटी स्कैन',
+  chip_blood: '🩸 खून की पूरी जांच (CBC)',
+  chip_gallbladder: '🪨 पित्त की पथरी',
+  chip_consult: '👨‍⚕️ डॉक्टर से सलाह',
+
+  home4_title: '4. नज़दीकी व आपातकालीन अस्पताल',
+  home4_desc:
+    'भोपाल के सभी 24 घंटे खुले अस्पताल, आईसीयू, इमरजेंसी वार्ड, फ़ोन नंबर और सीधे रास्ते की जानकारी।',
+  home4_btn: 'सभी अस्पताल देखें →',
+
+  pmjay_banner_title: 'क्या आपके पास आयुष्मान भारत कार्ड (PM-JAY) है?',
+  pmjay_banner_desc:
+    'चिरायु, हमीदिया और एम्स अस्पताल में ₹5 लाख तक का इलाज पूरी तरह मुफ़्त है। जानें कौन से पैकेज उपलब्ध हैं।',
+  pmjay_banner_btn: 'आयुष्मान पैकेज व अस्पताल देखें →',
+  helpline_104: '104 पर कॉल करें (स्वास्थ्य सलाह)',
+  back_to_home: '← होम पर वापस जाएँ',
 
   // Discovery
   disc_eyebrow: 'अस्पताल एवं खर्च तुलना',
