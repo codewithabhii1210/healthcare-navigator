@@ -316,6 +316,26 @@ def update_scheme(
     return scheme
 
 
+# ---- ML EVALUATION ----
+@router.get("/ml/evaluation")
+def get_ml_evaluation():
+    import os
+    import json
+    metrics_path = os.path.abspath(
+        os.path.join(os.path.dirname(__file__), "..", "..", "ml", "artifacts", "cost_model_metrics.json")
+    )
+    if os.path.exists(metrics_path):
+        with open(metrics_path, "r", encoding="utf-8") as f:
+            return json.load(f)
+    return {
+        "status": "not_trained_yet",
+        "message": "Run scripts/train_all.py to train cost regression model and generate held-out evaluation metrics.",
+        "sample_count": 0,
+        "model_mae_inr": None,
+        "baseline_mae_inr": None,
+    }
+
+
 # ---- SOURCES ----
 @router.get("/sources", response_model=List[SourceResponse])
 def list_sources(db: Session = Depends(get_db)):

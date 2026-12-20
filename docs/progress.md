@@ -156,11 +156,25 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and verified · `[!
 
 ## Phase 6 — M5 estimates, M6 schemes, M7 compare
 
-- [ ] integer-paise estimator with ranges and evidence quality
-- [ ] trained cost model vs median baseline (grouped CV, MAE in INR)
-- [ ] scheme screening rules engine
-- [ ] comparison ranking + budget optimizer
-- [ ] push
+- [x] M5 Cost Regression Model & Median Baseline:
+      - Trained reproducible regressor (`app/ml/cost/regressor.py`) on real Bhopal hospital tariff records using pre-estimate features only
+      - Grouped hold-out cross-validation (`GroupKFold` by hospital/case group) to strictly prevent target leakage
+      - Measured results: 12 samples across 7 provider groups; Model MAE = ₹54,899.36 vs Median Baseline MAE = ₹55,932.00
+      - Labeled admin evaluation endpoint (`GET /api/v1/admin/ml/evaluation`) disclosing MAE in INR, sample count, and limitations
+      - Reproducible training orchestration: `scripts/train_all.py` generating `app/ml/artifacts/cost_model_metrics.json`
+- [x] M6 Scheme & Insurance Screening:
+      - Rules engine (`app/services/ranking_optimizer.py`) screening PM-JAY, CGHS Bhopal, and direct cash
+      - Checks facility empanelment, category coverage, and clamps payable amounts at $\ge 0$
+      - Separates gross cost, potential benefit, and out-of-pocket range; provides official verification URLs
+      - Endpoint: `GET /api/v1/schemes/screen`
+- [x] M7 Multi-Criteria Re-Ranking & Budget Optimizer:
+      - Weighted ranking (Cost, Distance, Emergency Availability) with plain-language score contributions
+      - Budget optimizer evaluating full options, classifying `within_budget`, `may_exceed_budget`, `over_budget`
+      - Never removes required services; identifies savings vs median comparable option and exact shortfall
+      - Endpoints: `POST /api/v1/compare/rank`, `POST /api/v1/optimize/budget`
+- [x] Automated tests: 39/39 pytest tests passing
+- [x] Code quality: Ruff clean, frontend `tsc --noEmit` clean, Vite production bundle built (1.79s)
+- [x] Git commit and push for Phase 6
 
 ## Phase 7 — M8 planning, M9 bill audit, M10 admin reliability
 

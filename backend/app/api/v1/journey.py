@@ -2,6 +2,7 @@ import uuid
 from typing import List, Optional
 from datetime import datetime, timezone, timedelta
 from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
@@ -23,8 +24,77 @@ from app.services.pricing_service import (
     calculate_estimate_for_facility,
     calculate_haversine_distance,
 )
+from app.services.ranking_optimizer import (
+    rank_facilities_multi_criteria,
+    optimize_budget_options,
+    screen_scheme_coverage,
+)
 
 router = APIRouter(tags=["journey"])
+
+
+class RankRequest(BaseModel):
+    service_code: str
+    room_category: str = "general"
+    weight_cost: float = 0.50
+    weight_distance: float = 0.30
+    weight_availability: float = 0.20
+    lat: Optional[float] = None
+    lon: Optional[float] = None
+
+
+class BudgetOptimizeRequest(BaseModel):
+    service_code: str
+    budget_paise: int
+    lat: Optional[float] = None
+    lon: Optional[float] = None
+
+
+@router.post("/compare/rank")
+def rank_compared_facilities(req: RankRequest, db: Session = Depends(get_db)):
+    facilities_list = search_facilities(
+        service_code=req.service_code,
+        room_category=req.room_category,
+        lat=req.lat,
+        lon=req.lon,
+        db=db,
+    )
+    raw_dicts = [f.model_dump() for f in facilities_list]
+    ranked = rank_facilities_multi_criteria(
+        raw_dicts,
+        weight_cost=req.weight_cost,
+        weight_distance=req.weight_distance,
+        weight_availability=req.weight_availability,
+    )
+    return ranked
+
+
+@router.post("/optimize/budget")
+def run_budget_optimizer(req: BudgetOptimizeRequest, db: Session = Depends(get_db)):
+    user_loc = {"lat": req.lat, "lon": req.lon} if req.lat and req.lon else None
+    return optimize_budget_options(
+        db=db,
+        service_code=req.service_code,
+        target_budget_paise=req.budget_paise,
+        user_location=user_loc,
+    )
+
+
+@router.get("/schemes/screen")
+def screen_scheme(
+    scheme_code: str,
+    facility_id: int,
+    service_code: str,
+    room_category: str = "general",
+    db: Session = Depends(get_db),
+):
+    return screen_scheme_coverage(
+        db=db,
+        scheme_code=scheme_code,
+        facility_id=facility_id,
+        service_code=service_code,
+        room_category=room_category,
+    )
 
 
 def utcnow():

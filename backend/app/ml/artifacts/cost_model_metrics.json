@@ -1,0 +1,9 @@
+{
+  "sample_count": 12,
+  "group_count": 7,
+  "model_mae_inr": 54899.36,
+  "baseline_mae_inr": 55932.0,
+  "baseline_beat_model": false,
+  "recommendation": "Use ML model for displayed estimates",
+  "limitations": "Estimates are strictly indicative and based on published Bhopal tariffs and HBP rates. Actual clinical charges vary with patient comorbidities."
+}
