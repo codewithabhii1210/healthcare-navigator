@@ -170,7 +170,13 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({ onLaunchSearch, on
       </div>
 
       {/* Input bar with VoiceField */}
-      <div className="bg-white rounded-2xl p-3 border border-slate-200 shadow-xs flex items-center gap-2">
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          handleSend();
+        }}
+        className="bg-white rounded-2xl p-3 border border-slate-200 shadow-xs flex items-center gap-2"
+      >
         <div className="flex-1">
           <VoiceField
             label={t.asst_input_label}
@@ -181,14 +187,14 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({ onLaunchSearch, on
         </div>
 
         <button
-          onClick={handleSend}
+          type="submit"
           disabled={!input.trim() || loading}
           className="touch-target self-end mb-1 p-3 bg-teal-600 hover:bg-teal-700 text-white rounded-xl disabled:opacity-50 transition shadow-xs"
           aria-label={t.asst_send}
         >
           <Send className="w-4 h-4" />
         </button>
-      </div>
+      </form>
     </div>
   );
 };
