@@ -1,6 +1,8 @@
 // frontend/src/lib/api.ts
 // Handles typed API requests, CSRF double-submit tokens, and cookie sessions.
 
+export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
+
 let csrfTokenCache: string | null = null;
 
 /**
@@ -15,10 +17,17 @@ export function hasSession(): boolean | null {
   return sessionKnown;
 }
 
+function resolveUrl(endpoint: string): string {
+  if (endpoint.startsWith('http://') || endpoint.startsWith('https://')) {
+    return endpoint;
+  }
+  return `${API_BASE_URL}${endpoint}`;
+}
+
 export async function fetchCsrfToken(): Promise<string> {
   if (csrfTokenCache) return csrfTokenCache;
   try {
-    const res = await fetch('/api/v1/auth/csrf', { credentials: 'include' });
+    const res = await fetch(resolveUrl('/api/v1/auth/csrf'), { credentials: 'include' });
     if (res.ok) {
       const data = await res.json();
       csrfTokenCache = data.csrf_token;
@@ -52,14 +61,19 @@ export async function apiRequest<T = any>(
   // Include CSRF token on mutating requests
   const method = (options.method || 'GET').toUpperCase();
   if (['POST', 'PUT', 'DELETE', 'PATCH'].includes(method)) {
-    const csrf = getCsrfFromCookie();
+    let csrf = getCsrfFromCookie();
+    if (!csrf) {
+      csrf = await fetchCsrfToken();
+    }
     if (csrf) {
       headers.set('X-CSRF-Token', csrf);
     }
   }
 
+  const url = resolveUrl(endpoint);
+
   try {
-    const res = await fetch(endpoint, {
+    const res = await fetch(url, {
       ...options,
       headers,
       credentials: 'include',
@@ -81,6 +95,10 @@ export async function apiRequest<T = any>(
 
     return { data, status };
   } catch (err: any) {
-    return { error: err?.message || 'Network error connecting to API', status: 0 };
+    const message = err?.message || 'Network error connecting to API';
+    return {
+      error: `${message} (Backend endpoint: ${url})`,
+      status: 0,
+    };
   }
 }
