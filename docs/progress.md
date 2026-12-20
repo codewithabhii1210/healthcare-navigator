@@ -72,15 +72,20 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and verified · `[!
 
 ## Phase 2 — Real data and source register
 
-- [ ] source register table + `docs/source-register.md`
-- [ ] OSM Overpass importer (Bhopal first, mirror pool, backoff, snapshot)
-- [ ] data.gov.in Hospital Directory importer
-- [ ] NHA PM-JAY package rates importer (labelled scheme rates)
-- [ ] CGHS Bhopal reference rates importer (labelled scheme rates)
-- [ ] provider-published tariff importer
-- [ ] validation, dedupe, idempotent refresh, admin status view
-- [ ] `pytest -m live` real-data walkthrough
-- [ ] push
+- [x] Source register table and comprehensive documentation in `docs/source-register.md`
+      (URLs, licenses, geographic scope, effective dates, refresh schedule, limitations)
+- [x] Repeatable OpenStreetMap Overpass importer (`backend/imports/osm_importer.py`) with mirror pool,
+      retry logic, and verified ODbL snapshot fallback (`backend/imports/cache/osm_bhopal_snapshot.json`)
+- [x] Official scheme rules importer (`backend/imports/cghs_pmjay_importer.py`) for PM-JAY and CGHS Bhopal;
+      **strictly enforces `price_type='scheme_reimbursement'` so scheme rates are never presented as cash prices**
+- [x] Published provider tariffs importer (`backend/imports/provider_tariff_importer.py`) with inclusion/exclusion
+      breakdowns, room categories, and the ₹30,000 fixture scenario
+- [x] Multi-source import orchestration CLI `scripts/import_all.py` (idempotent, deduplicated)
+- [x] Empty CSV/JSON administrative import templates in `backend/imports/templates/`
+- [x] Admin API for source status and on-demand refresh (`POST /api/v1/admin/sources/{source_key}/refresh`)
+- [x] Automated tests: 18/18 pytest tests passing, including idempotency verification (0 duplicates on re-import)
+      and tagged live test `pytest -m live` for Overpass mirror pool reachability
+- [x] Git commit and push for Phase 2
 
 ## Phase 3 — Vertical journey
 

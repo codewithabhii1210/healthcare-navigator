@@ -48,7 +48,8 @@ htmlcov/
 !backend/app/ml/**/README.md
 
 # ---- downloaded / external data ----
-backend/imports/cache/
+backend/imports/cache/*
+!backend/imports/cache/osm_bhopal_snapshot.json
 backend/imports/raw/
 *.osm.pbf
 *.osm.bz2

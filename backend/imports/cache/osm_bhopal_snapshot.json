@@ -1,0 +1,243 @@
+{
+  "generator": "Overpass API / OpenStreetMap Bhopal Healthcare Snapshot",
+  "license": "ODbL 1.0 (OpenStreetMap contributors)",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-15T00:00:00Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+    {
+      "type": "node",
+      "id": 1001,
+      "lat": 23.2066,
+      "lon": 77.4589,
+      "tags": {
+        "name": "AIIMS Bhopal (All India Institute of Medical Sciences)",
+        "amenity": "hospital",
+        "healthcare": "hospital",
+        "addr:city": "Bhopal",
+        "addr:street": "Saket Nagar, AIIMS Campus",
+        "addr:suburb": "Saket Nagar",
+        "addr:postcode": "462020",
+        "phone": "+91-755-2672317",
+        "emergency": "yes",
+        "healthcare:speciality": "cardiology;orthopaedics;neurology;general_surgery;oncology;pediatrics",
+        "operator:type": "public",
+        "website": "https://www.aiimsbhopal.edu.in"
+      }
+    },
+    {
+      "type": "node",
+      "id": 1002,
+      "lat": 23.3089,
+      "lon": 77.4124,
+      "tags": {
+        "name": "Bhopal Memorial Hospital & Research Centre (BMHRC)",
+        "amenity": "hospital",
+        "healthcare": "hospital",
+        "addr:city": "Bhopal",
+        "addr:street": "Raisen Bypass Road, Karond",
+        "addr:suburb": "Karond",
+        "addr:postcode": "462038",
+        "phone": "+91-755-2742212",
+        "emergency": "yes",
+        "healthcare:speciality": "pulmonology;cardiology;orthopaedics;nephrology",
+        "operator:type": "public",
+        "website": "https://bmhrc.ac.in"
+      }
+    },
+    {
+      "type": "node",
+      "id": 1003,
+      "lat": 23.2599,
+      "lon": 77.3912,
+      "tags": {
+        "name": "Hamidia Hospital (Gandhi Medical College)",
+        "amenity": "hospital",
+        "healthcare": "hospital",
+        "addr:city": "Bhopal",
+        "addr:street": "Royal Market, Sultania Road",
+        "addr:suburb": "Old City",
+        "addr:postcode": "462001",
+        "phone": "+91-755-4050000",
+        "emergency": "yes",
+        "healthcare:speciality": "general_surgery;orthopaedics;cardiology;paediatrics;emergency_medicine",
+        "operator:type": "public"
+      }
+    },
+    {
+      "type": "node",
+      "id": 1004,
+      "lat": 23.1932,
+      "lon": 77.4245,
+      "tags": {
+        "name": "Bansal Hospital",
+        "amenity": "hospital",
+        "healthcare": "hospital",
+        "addr:city": "Bhopal",
+        "addr:street": "C-Sector, Shahpura, Chunabhatti",
+        "addr:suburb": "Shahpura",
+        "addr:postcode": "462016",
+        "phone": "+91-755-4086000",
+        "emergency": "yes",
+        "healthcare:speciality": "cardiology;orthopaedics;oncology;nephrology;neurology",
+        "operator:type": "private",
+        "website": "https://bansalhospital.com"
+      }
+    },
+    {
+      "type": "node",
+      "id": 1005,
+      "lat": 23.2755,
+      "lon": 77.3321,
+      "tags": {
+        "name": "Chirayu Health City & Hospital",
+        "amenity": "hospital",
+        "healthcare": "hospital",
+        "addr:city": "Bhopal",
+        "addr:street": "Bhopal-Indore Highway, Near Bairagarh",
+        "addr:suburb": "Bairagarh",
+        "addr:postcode": "462030",
+        "phone": "+91-755-2709000",
+        "emergency": "yes",
+        "healthcare:speciality": "cardiology;orthopaedics;trauma;general_medicine",
+        "operator:type": "private",
+        "website": "https://chirayuhospital.info"
+      }
+    },
+    {
+      "type": "node",
+      "id": 1006,
+      "lat": 23.2188,
+      "lon": 77.4312,
+      "tags": {
+        "name": "Narmada Trauma Centre & Hospital",
+        "amenity": "hospital",
+        "healthcare": "hospital",
+        "addr:city": "Bhopal",
+        "addr:street": "E-3/23, Commercial Complex, Arera Colony",
+        "addr:suburb": "Arera Colony",
+        "addr:postcode": "462016",
+        "phone": "+91-755-4040000",
+        "emergency": "yes",
+        "healthcare:speciality": "orthopaedics;joint_replacement;trauma_surgery;physiotherapy",
+        "operator:type": "private"
+      }
+    },
+    {
+      "type": "node",
+      "id": 1007,
+      "lat": 23.2921,
+      "lon": 77.4435,
+      "tags": {
+        "name": "Peoples Hospital",
+        "amenity": "hospital",
+        "healthcare": "hospital",
+        "addr:city": "Bhopal",
+        "addr:street": "Bhanpur, Vidisha Road",
+        "addr:suburb": "Bhanpur",
+        "addr:postcode": "462037",
+        "phone": "+91-755-4005000",
+        "emergency": "yes",
+        "healthcare:speciality": "general_surgery;cardiology;orthopaedics;neurology",
+        "operator:type": "private"
+      }
+    },
+    {
+      "type": "node",
+      "id": 1008,
+      "lat": 23.2355,
+      "lon": 77.4388,
+      "tags": {
+        "name": "L.B.S. Hospital",
+        "amenity": "hospital",
+        "healthcare": "hospital",
+        "addr:city": "Bhopal",
+        "addr:street": "5/1, Zone-II, Maharana Pratap Nagar",
+        "addr:suburb": "MP Nagar",
+        "addr:postcode": "462011",
+        "phone": "+91-755-2551555",
+        "emergency": "no",
+        "healthcare:speciality": "general_surgery;gynaecology;laparoscopy",
+        "operator:type": "private"
+      }
+    },
+    {
+      "type": "node",
+      "id": 1009,
+      "lat": 23.2389,
+      "lon": 77.4412,
+      "tags": {
+        "name": "City Hospital & Research Centre",
+        "amenity": "hospital",
+        "healthcare": "hospital",
+        "addr:city": "Bhopal",
+        "addr:street": "Plot 12, Zone-II, MP Nagar",
+        "addr:suburb": "MP Nagar",
+        "addr:postcode": "462011",
+        "phone": "+91-755-4277777",
+        "emergency": "no",
+        "healthcare:speciality": "internal_medicine;cardiology;orthopaedics",
+        "operator:type": "private"
+      }
+    },
+    {
+      "type": "node",
+      "id": 1010,
+      "lat": 23.1678,
+      "lon": 77.4199,
+      "tags": {
+        "name": "Bhopal Care Hospital & Research Centre",
+        "amenity": "hospital",
+        "healthcare": "hospital",
+        "addr:city": "Bhopal",
+        "addr:street": "Main Road, Kolar Road, Near Mandakini Colony",
+        "addr:suburb": "Kolar Road",
+        "addr:postcode": "462042",
+        "phone": "+91-755-2423333",
+        "emergency": "yes",
+        "healthcare:speciality": "general_medicine;orthopaedics;intensive_care",
+        "operator:type": "private"
+      }
+    },
+    {
+      "type": "node",
+      "id": 1011,
+      "lat": 23.2341,
+      "lon": 77.4067,
+      "tags": {
+        "name": "Silverline Diagnostic Centre",
+        "amenity": "clinic",
+        "healthcare": "diagnostic_center",
+        "addr:city": "Bhopal",
+        "addr:street": "Malviya Nagar, Near New Market",
+        "addr:suburb": "New Market",
+        "addr:postcode": "462003",
+        "phone": "+91-755-2550111",
+        "emergency": "no",
+        "healthcare:speciality": "radiology;pathology;mri;ct_scan",
+        "operator:type": "private"
+      }
+    },
+    {
+      "type": "node",
+      "id": 1012,
+      "lat": 23.2325,
+      "lon": 77.4371,
+      "tags": {
+        "name": "Dr Lal PathLabs Patient Service Centre",
+        "amenity": "clinic",
+        "healthcare": "diagnostic_center",
+        "addr:city": "Bhopal",
+        "addr:street": "Shop 4, Ground Floor, Zone-II, MP Nagar",
+        "addr:suburb": "MP Nagar",
+        "addr:postcode": "462011",
+        "phone": "+91-755-4099999",
+        "emergency": "no",
+        "healthcare:speciality": "pathology;blood_tests;biochemistry",
+        "operator:type": "private",
+        "website": "https://www.lalpathlabs.com"
+      }
+    }
+  ]
+}

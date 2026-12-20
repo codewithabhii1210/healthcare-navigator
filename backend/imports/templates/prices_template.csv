@@ -1,0 +1,3 @@
+facility_name,service_code,price_type,room_category,lower_paise,typical_paise,upper_paise,inclusions,exclusions,possible_extras,evidence_quality
+Bhopal City Care Hospital,ORTHO-TKR,package,semi_private,12000000,13500000,15000000,"implant;surgeon_fees;ot_charges;3_days_stay","special_consumables;blood_products","medicines:250000",verified
+Bhopal City Care Hospital,DIAG-MRI-KNEE,itemised,any,450000,500000,550000,"mri_scan;reporting_cd",contrast,"contrast:150000",high

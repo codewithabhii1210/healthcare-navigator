@@ -322,6 +322,43 @@ def list_sources(db: Session = Depends(get_db)):
     return db.query(SourceRegister).order_by(SourceRegister.id.asc()).all()
 
 
+@router.post("/sources/{source_key}/refresh")
+def refresh_source(
+    source_key: str,
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    source = db.query(SourceRegister).filter(SourceRegister.source_key == source_key).first()
+    if not source:
+        raise HTTPException(status_code=404, detail="Source not found")
+
+    from imports.osm_importer import import_osm_facilities
+    from imports.provider_tariff_importer import import_provider_tariffs
+    from imports.cghs_pmjay_importer import import_cghs_and_pmjay_schemes
+
+    result = {}
+    if source_key == "osm_facilities":
+        result = import_osm_facilities(db, force_snapshot=False)
+    elif source_key in ("nha_pmjay", "cghs_bhopal"):
+        result = import_cghs_and_pmjay_schemes(db)
+    elif source_key == "public_tariffs":
+        result = import_provider_tariffs(db)
+    else:
+        raise HTTPException(status_code=400, detail="Unknown source key for refresh")
+
+    audit = AuditLog(
+        user_id=admin.id,
+        action="refresh",
+        entity_type="source",
+        entity_id=source_key,
+        changes=result,
+    )
+    db.add(audit)
+    db.commit()
+
+    return {"message": f"Source {source_key} refresh completed", "result": result}
+
+
 # ---- AUDIT LOGS ----
 @router.get("/audit-logs")
 def list_audit_logs(
