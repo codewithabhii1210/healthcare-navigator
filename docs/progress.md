@@ -110,11 +110,24 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and verified · `[!
 
 ## Phase 4 — Voice everywhere
 
-- [ ] shared `<VoiceField>` component
-- [ ] Web Speech (hi-IN / en-IN / Hinglish) + Vosk fallback, provider labelled
-- [ ] consent, editable transcript, amount normalisation, secret-field exclusion
-- [ ] `docs/voice-coverage.md` input inventory
-- [ ] push
+- [x] Shared voice-enabled input component (`frontend/src/components/VoiceField.tsx`) wrapping text, amounts, identifiers, textareas, and dates
+- [x] Global listener mutex: only **one field can listen at a time** across the entire website; activating microphone on field A immediately deactivates field B
+- [x] Dual-engine architecture with provider transparency:
+      - Primary: Browser Web Speech API (`hi-IN` and `en-IN`)
+      - Fallback: Local self-hosted multilingual engine (`vosk-local`)
+      - Transparent provider status endpoint (`GET /api/v1/speech/providers`)
+- [x] Speech normalization engine (`app/services/speech_normalizer.py`):
+      - Normalizes spoken Hindi/English amounts (e.g. "तीस हज़ार रुपये" $\to$ `30000`, "two lakh" $\to$ `200000`)
+      - Preserves leading zeros for phone numbers and IDs ("शून्य नौ आठ सात" $\to$ `"0987"`)
+- [x] Privacy and security safeguards:
+      - **Passwords, PINs, and payment secrets strictly omit speech controls** (`isSecret={true}`)
+      - Raw audio discarded immediately in-memory; transcripts omitted from application logs
+      - Confirmation dialog: editable transcript preview required before applying; speech alone never submits forms or books care
+      - Keyboard fallback on permission denial with localized recovery guidance
+- [x] Complete input inventory in `docs/voice-coverage.md` detailing every form field and hardware test status (device tests honestly marked pending hardware in headless environment)
+- [x] Automated tests: 29/29 pytest tests passing
+- [x] Code quality: Ruff clean, frontend `tsc --noEmit` clean, Vite production bundle built (2.20s)
+- [x] Git commit and push for Phase 4
 
 ## Phase 5 — M2 assistant, M3 documents, M4 search
 

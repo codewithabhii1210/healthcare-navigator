@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { useAuth } from '../../lib/AuthContext';
 import {
-  Mail,
   Lock,
   User as UserIcon,
   MapPin,
@@ -14,6 +13,7 @@ import {
   ShieldCheck,
   Languages,
 } from 'lucide-react';
+import { VoiceField } from '../../components/VoiceField';
 
 export const Login: React.FC = () => {
   const { t } = useLanguage();
@@ -226,43 +226,27 @@ export const Login: React.FC = () => {
             {/* Form */}
             <form onSubmit={handleSubmit} className="space-y-4">
               {isRegister && (
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    {t.label_display_name}
-                  </label>
-                  <div className="relative">
-                    <UserIcon className="w-4 h-4 text-slate-400 absolute left-3 top-3.5" />
-                    <input
-                      type="text"
-                      required
-                      value={displayName}
-                      onChange={(e) => setDisplayName(e.target.value)}
-                      placeholder={t.placeholder_name}
-                      className="touch-target w-full pl-9 pr-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
-                    />
-                  </div>
-                </div>
+                <VoiceField
+                  label={t.label_display_name}
+                  value={displayName}
+                  onChange={setDisplayName}
+                  placeholder={t.placeholder_name}
+                  required
+                  icon={<UserIcon className="w-4 h-4" />}
+                />
               )}
 
-              {/* Email / Mobile Identifier */}
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  {t.label_email}
-                </label>
-                <div className="relative">
-                  <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-3.5" />
-                  <input
-                    type="text"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder={t.placeholder_email}
-                    className="touch-target w-full pl-9 pr-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
-                  />
-                </div>
-              </div>
+              {/* Email / Mobile Identifier with Voice Enabled */}
+              <VoiceField
+                label={t.label_email}
+                type="identifier"
+                value={email}
+                onChange={setEmail}
+                placeholder={t.placeholder_email}
+                required
+              />
 
-              {/* Password */}
+              {/* Password - Speech Strictly Excluded */}
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
                   {t.label_password}
@@ -281,20 +265,12 @@ export const Login: React.FC = () => {
               </div>
 
               {isRegister && (
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    {t.label_city}
-                  </label>
-                  <div className="relative">
-                    <MapPin className="w-4 h-4 text-slate-400 absolute left-3 top-3.5" />
-                    <input
-                      type="text"
-                      value={city}
-                      onChange={(e) => setCity(e.target.value)}
-                      className="touch-target w-full pl-9 pr-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
-                    />
-                  </div>
-                </div>
+                <VoiceField
+                  label={t.label_city}
+                  value={city}
+                  onChange={setCity}
+                  icon={<MapPin className="w-4 h-4" />}
+                />
               )}
 
               {/* Consent checkbox */}

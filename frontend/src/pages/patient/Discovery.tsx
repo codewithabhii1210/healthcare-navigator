@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { apiRequest } from '../../lib/api';
 import {
-  Search,
   CheckCircle2,
   AlertCircle,
   Building2,
@@ -11,6 +10,7 @@ import {
   ChevronUp,
   ArrowRight,
 } from 'lucide-react';
+import { VoiceField } from '../../components/VoiceField';
 
 interface ServiceItem {
   id: number;
@@ -177,16 +177,12 @@ export const Discovery: React.FC<DiscoveryProps> = ({ onSelectPlan, initialServi
 
         {/* Service search & quick pills */}
         <div className="space-y-3">
-          <div className="relative">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
-            <input
-              type="text"
-              placeholder="Search by procedure, test or surgery (e.g. Knee Replacement, Cataract, MRI)..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="touch-target w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
-            />
-          </div>
+          <VoiceField
+            label="Search Procedure, Test, or Symptoms / सेवा या लक्षण खोजें"
+            value={searchQuery}
+            onChange={setSearchQuery}
+            placeholder="Search by procedure, test or surgery (e.g. Knee Replacement, Cataract, MRI)..."
+          />
 
           {/* Quick service selector pills */}
           <div className="flex flex-wrap gap-2 pt-1">
