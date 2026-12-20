@@ -18,11 +18,10 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and verified · `[!
 - [x] `README.md` — stack, layout, data sources, honest limitations
 - [x] `docs/progress.md` — this file
 - [x] `.gitattributes` — LF normalisation, binaries marked
-- [x] `git init` on branch `main`, 34 files, commit `ca0ee98`
+- [x] `git init` on branch `main`, 34 files, commit `8ffbc81`
 - [x] First commit made — `chore: project setup (Phase 0) - repo skeleton, git config, env template`
-- [ ] First push to `github.com/codewithabhii1210/healthcare-navigator`
-      — **blocked: remote repository not created yet (GitHub API returned 404
-      on 2026-12-20). `git remote add` runs as soon as the empty repo exists.**
+- [x] **Pushed to `github.com/codewithabhii1210/healthcare-navigator`** (public, branch `main`,
+      remote verified: commit `8ffbc81`, 34 blobs + 40 dirs = 74 tree entries)
 
 ### Environment findings (recorded during planning, 2026-12-20)
 
@@ -124,9 +123,9 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and verified · `[!
 
 ## Outstanding blockers
 
-1. **Remote repository** `github.com/codewithabhii1210/healthcare-navigator` does
-   not exist yet — user to create it empty (no README / .gitignore / license),
-   then the first push can go out.
+1. ~~Remote repository not created~~ — **resolved 2026-12-20.** Empty public repo
+   `codewithabhii1210/healthcare-navigator` created by the user; Phase 0 pushed
+   and verified. No blockers remain for Phase 0.
 
 ## Notes
 
