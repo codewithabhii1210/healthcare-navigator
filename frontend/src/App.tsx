@@ -10,6 +10,7 @@ import { PlanTracker } from './pages/patient/PlanTracker';
 import { AssistantChat } from './pages/patient/AssistantChat';
 import { DocumentUpload } from './pages/patient/DocumentUpload';
 import { NearbyCare } from './pages/patient/NearbyCare';
+import { CostReference } from './pages/patient/CostReference';
 import { AdminDashboard } from './pages/admin/AdminDashboard';
 import {
   Stethoscope,
@@ -27,6 +28,7 @@ import {
   ArrowRight,
   LogIn,
   Building2,
+  Calculator,
 } from 'lucide-react';
 import { VoiceField } from './components/VoiceField';
 
@@ -366,6 +368,18 @@ const NavigationBar: React.FC<{
         </button>
 
         <button
+          onClick={() => onNavigate('costref')}
+          className={`touch-target flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition ${
+            currentView === 'costref'
+              ? 'text-teal-700 bg-teal-50 border border-teal-200'
+              : 'text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          <Calculator className="w-4 h-4" />
+          <span>{t.nav_cost_ref}</span>
+        </button>
+
+        <button
           onClick={() => onNavigate('nearby')}
           className={`touch-target flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition ${
             currentView === 'nearby'
@@ -502,6 +516,9 @@ const AppLayout: React.FC = () => {
               />
             )}
             {currentView === 'nearby' && <NearbyCare />}
+            {currentView === 'costref' && (
+              <CostReference onOpenDiscovery={() => setCurrentView('discovery')} />
+            )}
             {currentView === 'emergency' && <NearbyCare initialEmergency={true} />}
             {currentView === 'admin' && user?.role === 'admin' && <AdminDashboard />}
             {currentView === 'plan' && activeCaseId && (

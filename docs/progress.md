@@ -269,3 +269,51 @@ Verification: `ruff` clean, `pytest` **57/57**, `tsc` + `vite build` clean,
 
 - Docker Compose remains unverified on this host (no Docker Desktop/admin); the native
   venv + SQLite path and `start.bat` are the tested run paths.
+
+---
+
+## ML1 — Medical Cost Prediction Engine (2026-12-21)
+
+Implemented the full ML1 feature per the hackathon brief (13 checkpoints; status
+table in `docs/ml1-status.md`, access register in `docs/ml1-access.md`).
+
+**Shipped**
+
+- `backend/app/ml/cost/ml1_config.py` — frozen release config: leakage-safe
+  feature policy (checkpoint 07), split seed, release quality limits, XGBoost
+  quantile params, and the real `FEATURE_CATALOG` (36 state codes, facility,
+  ward, place, sex, sector labels **copied from the official NSS DDI codebook**).
+- `scripts/import_nss.py` — repeatable idempotent NSS → episode-table importer
+  with a validation report; refuses to run without raw data (exit 2, honest
+  message, **zero fabricated rows**).
+- `scripts/train_ml1.py` — household-grouped train/calibration/test split,
+  global-median & grouped-median baselines, XGBoost quantile candidate
+  (p10/p50/p90), additive interval calibration, single locked test evaluation,
+  release gate against frozen limits; writes model + manifest + metrics +
+  model card under `backend/app/ml/artifacts/ml1/`.
+- `backend/app/ml/cost/ml1_serving.py` — artifact loading with SHA-256
+  verification, release-gate enforcement, group-support abstention; never
+  returns a number without interval, scope and model version.
+- `backend/app/api/v1/ml1.py` — `POST /ml1/estimate`, `GET /ml1/readiness`,
+  `GET /ml1/model-card`, `GET /ml1/feature-catalog` (54 → 58 endpoints).
+- `frontend/src/pages/patient/CostReference.tsx` + nav entry **खर्च अनुमान /
+  Cost Estimate** — bilingual form (VoiceField on age), visual lower–typical–upper
+  band, and an honest "unavailable" panel that links to real published tariffs
+  when no model exists.
+- Tests: `backend/tests/api/test_ml1.py` (13), `scripts/check_ml1_ui.py` (16),
+  `scripts/check_ml1_api.py`.
+
+**Verification**: ruff clean · pytest **70 passed** · tsc + build clean ·
+ML1 UI 16/16 · exhaustive sweep ALL CLEAN · audit 9/9 (0 console errors).
+
+**Blocked (honest)**: training rows are login-gated at microdata.gov.in
+(`docs/ml1-access.md`); until the authorized export arrives, the API reports
+`status: "unavailable"` with a bilingual reason and the UI explains it —
+no estimate is ever invented.
+
+**Also fixed in this round**
+
+- Header now wraps instead of overflowing at 360 px (pre-existing horizontal
+  scroll on every page — found by the new scrollWidth check).
+- Voice age field validates with a bilingual in-app message instead of the
+  browser's English-only `required` bubble.

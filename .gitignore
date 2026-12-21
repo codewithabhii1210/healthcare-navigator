@@ -46,11 +46,16 @@ htmlcov/
 *.gguf
 *.safetensors
 !backend/app/ml/**/README.md
+# Trained ML1 model binary (regenerate with scripts/train_ml1.py; the
+# manifest / metrics / model card ARE committed as provenance)
+backend/app/ml/artifacts/**/*.joblib
 
 # ---- downloaded / external data ----
 backend/imports/cache/*
 !backend/imports/cache/osm_bhopal_snapshot.json
 backend/imports/raw/
+# NSS raw microdata export (authorized download only — never committed)
+backend/imports/nss/raw/
 *.osm.pbf
 *.osm.bz2
 
@@ -74,6 +79,7 @@ uploads/
 backend/uploads/
 storage/
 *.pdf
+!backend/imports/nss/*.pdf
 *.jpg
 *.jpeg
 *.png
