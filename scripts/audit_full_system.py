@@ -42,7 +42,20 @@ def test_full_system():
         body = page.inner_text("body")
         assert "स्वास्थ्य सहायक" in body, "Header brand name missing"
         assert "घुटने का दर्द" in body, "Quick chips missing on home screen"
-        print("      -> Home page rendered cleanly in Hindi by default.")
+        # Styling regression guard: Tailwind utilities must actually be applied
+        # (a missing @tailwindcss/vite plugin renders the app as plain text).
+        body_bg = page.evaluate("getComputedStyle(document.body).backgroundColor")
+        assert body_bg not in ("rgba(0, 0, 0, 0)", "transparent"), (
+            f"CSS not applied — body background is {body_bg}. "
+            "Check that @tailwindcss/vite is registered in vite.config.ts"
+        )
+        hero_bg = page.evaluate(
+            """() => {
+                const hero = document.querySelector('main section, section');
+                return hero ? getComputedStyle(hero).backgroundColor : 'none';
+            }"""
+        )
+        print(f"      -> Home page rendered cleanly in Hindi by default (body bg: {body_bg}).")
 
         print("[2/9] Testing Quick Tap Chip ('घुटने का दर्द')...")
         page.locator("button", has_text="घुटने का दर्द").click()
