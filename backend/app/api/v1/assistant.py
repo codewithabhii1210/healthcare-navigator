@@ -1,11 +1,12 @@
 from typing import Optional, List, Dict, Any
-from fastapi import APIRouter, Depends
-from pydantic import BaseModel
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.ml.intent.classifier import intent_classifier
 from app.models.facility import Specialty, Service
+from app.services import mongo_store
 
 router = APIRouter(prefix="/assistant", tags=["assistant"])
 
@@ -19,6 +20,9 @@ class ChatRequest(BaseModel):
     message: str
     language: str = "en"  # 'en' | 'hi'
     history: List[ChatMessage] = []
+    # Optional client session id — when present the turn is persisted to the
+    # MongoDB secondary store so the conversation survives a page reload.
+    session_id: Optional[str] = Field(default=None, max_length=64)
 
 
 class ChatResponse(BaseModel):
@@ -50,7 +54,7 @@ def clinical_assistant_chat(req: ChatRequest, db: Session = Depends(get_db)):
             else "⚠️ This symptom may indicate a medical emergency. Please do not wait for an online estimate or routine appointment. "
             "Immediately call 112 (National Emergency) or 108 (Ambulance), or proceed directly to the nearest 24x7 emergency hospital."
         )
-        return ChatResponse(
+        resp = ChatResponse(
             reply=reply,
             intent="emergency",
             is_emergency=True,
@@ -59,6 +63,8 @@ def clinical_assistant_chat(req: ChatRequest, db: Session = Depends(get_db)):
             action_button_label="Open Emergency Care Nearby / आपातकालीन केंद्र देखें",
             action_filter={"emergency_only": True},
         )
+        _persist_turn(req, resp)
+        return resp
 
     # 2. UNCLEAR INPUT
     if intent == "unclear" or (not specialty_code and intent != "general_health"):
@@ -69,13 +75,15 @@ def clinical_assistant_chat(req: ChatRequest, db: Session = Depends(get_db)):
             else "To suggest the most appropriate specialist, could you clarify your primary concern? "
             "For example: knee/joint pain, vision/cataract checkup, or a diagnostic test (MRI/blood work)?"
         )
-        return ChatResponse(
+        resp = ChatResponse(
             reply=reply,
             intent="unclear",
             is_emergency=False,
             needs_clarification=True,
             confidence=confidence,
         )
+        _persist_turn(req, resp)
+        return resp
 
     # 3. GROUNDED GUIDANCE WITH SPECIALIST SUGGESTION
     spec = db.query(Specialty).filter(Specialty.code == specialty_code).first() if specialty_code else None
@@ -110,7 +118,7 @@ def clinical_assistant_chat(req: ChatRequest, db: Session = Depends(get_db)):
         else f"Find {spec_name} Facilities in Bhopal"
     )
 
-    return ChatResponse(
+    resp = ChatResponse(
         reply=reply,
         intent=intent,
         is_emergency=False,
@@ -121,4 +129,44 @@ def clinical_assistant_chat(req: ChatRequest, db: Session = Depends(get_db)):
         suggested_service_code=service_code,
         action_button_label=btn_label,
         action_filter={"specialty_code": specialty_code, "service_code": service_code},
+    )
+    _persist_turn(req, resp)
+    return resp
+
+
+def _persist_turn(req: ChatRequest, resp: ChatResponse) -> None:
+    """Best-effort write to the MongoDB secondary store (never raises)."""
+    if not req.session_id:
+        return
+    mongo_store.save_chat_turn(
+        session_id=req.session_id,
+        user_message=req.message.strip(),
+        assistant_reply=resp.reply,
+        language=req.language,
+        intent=resp.intent,
+    )
+
+
+class HistoryResponse(BaseModel):
+    session_id: str
+    messages: List[ChatMessage]
+    store: str  # 'mongodb' | 'unavailable'
+
+
+@router.get("/history/{session_id}", response_model=HistoryResponse)
+def clinical_assistant_history(session_id: str):
+    """Return the persisted chat history for a session.
+
+    Honest degradation: when the MongoDB secondary store is not configured or
+    unreachable, `store` is 'unavailable' and `messages` is empty — the API
+    never fabricates a conversation.
+    """
+    if len(session_id) > 64:
+        raise HTTPException(status_code=422, detail="session_id too long")
+    messages = mongo_store.get_chat_history(session_id)
+    status = mongo_store.chat_history_status()
+    return HistoryResponse(
+        session_id=session_id,
+        messages=[ChatMessage(**m) for m in messages],
+        store="mongodb" if status.get("connected") else "unavailable",
     )

@@ -56,6 +56,12 @@ class Settings(BaseSettings):
     TESSERACT_CMD: str = "tesseract"
     TESSERACT_LANGS: str = "hin+eng"
 
+    # MongoDB Atlas (SECONDARY store only — chat history; empty = disabled).
+    # Primary data stays in SQLAlchemy/SQLite/PostgreSQL. The chat feature
+    # degrades honestly (no history) when this is unset or unreachable.
+    MONGODB_URI: str = ""
+    MONGODB_DB: str = "healthcare_navigator"
+
     # Public APIs
     OSM_USER_AGENT: str = "healthcare-navigator/1.0"
     NOMINATIM_USER_AGENT: str = "healthcare-navigator/1.0"

@@ -25,3 +25,6 @@ pytesseract==0.3.13
 pypdfium2==5.15.2
 pillow==13.0.0
 vosk==0.3.45
+# Secondary store (assistant chat history only; feature disables itself
+# cleanly when MONGODB_URI is unset — see app/services/mongo_store.py)
+pymongo==4.20.3

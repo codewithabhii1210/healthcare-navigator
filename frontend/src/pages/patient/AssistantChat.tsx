@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { apiRequest } from '../../lib/api';
 import { VoiceField } from '../../components/VoiceField';
@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   Bot,
   User as UserIcon,
+  History,
 } from 'lucide-react';
 
 interface AssistantChatProps {
@@ -27,8 +28,29 @@ interface Message {
   serviceCode?: string;
 }
 
+// One session id per browser tab — sent with every chat turn so the MongoDB
+// secondary store can restore this conversation after a reload. Not an
+// account identifier; it never leaves the device except as this opaque id.
+const getSessionId = (): string => {
+  try {
+    let sid = sessionStorage.getItem('hcn_chat_session');
+    if (!sid) {
+      sid =
+        typeof crypto !== 'undefined' && 'randomUUID' in crypto
+          ? crypto.randomUUID()
+          : `s-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+      sessionStorage.setItem('hcn_chat_session', sid);
+    }
+    return sid;
+  } catch {
+    return 'ephemeral-session';
+  }
+};
+
 export const AssistantChat: React.FC<AssistantChatProps> = ({ onLaunchSearch, onOpenEmergency }) => {
   const { language, t } = useLanguage();
+  const [sessionId] = useState<string>(getSessionId);
+  const [historyRestored, setHistoryRestored] = useState(false);
   const [messages, setMessages] = useState<Message[]>([
     {
       role: 'assistant',
@@ -37,6 +59,39 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({ onLaunchSearch, on
   ]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
+
+  // Restore persisted conversation (MongoDB secondary store) on mount.
+  // Honest degradation: when history is unavailable the chat just starts fresh.
+  useEffect(() => {
+    let mounted = true;
+    (async () => {
+      try {
+        const res = await apiRequest<{ messages: Message[]; store: string }>(
+          `/api/v1/assistant/history/${sessionId}`
+        );
+        if (!mounted || !res.data || !Array.isArray(res.data.messages)) return;
+        const stored = res.data.messages.filter((m) => m && m.content);
+        if (stored.length === 0) return;
+        setMessages([
+          {
+            role: 'assistant',
+            content: language === 'hi' ? t.asst_greeting_hi : t.asst_greeting_en,
+          },
+          ...stored.map((m) => ({
+            role: m.role === 'user' ? ('user' as const) : ('assistant' as const),
+            content: m.content,
+          })),
+        ]);
+        setHistoryRestored(true);
+      } catch {
+        // no history — start fresh, nothing to report
+      }
+    })();
+    return () => {
+      mounted = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sessionId]);
 
   const handleSend = async () => {
     if (!input.trim() || loading) return;
@@ -52,6 +107,7 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({ onLaunchSearch, on
         body: JSON.stringify({
           message: userMsg,
           language: language === 'hi' ? 'hi' : 'en',
+          session_id: sessionId,
         }),
       });
 
@@ -100,9 +156,21 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({ onLaunchSearch, on
           </div>
         </div>
 
-        <div className="hidden sm:flex items-center space-x-1.5 text-xs text-slate-500 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200">
-          <ShieldCheck className="w-4 h-4 text-teal-600 shrink-0" />
-          <span>{t.asst_disclaimer}</span>
+        <div className="flex items-center gap-2">
+          {historyRestored && (
+            <div
+              className="hidden sm:flex items-center space-x-1.5 text-xs text-teal-700 bg-teal-50 px-3 py-1.5 rounded-xl border border-teal-200"
+              title={language === 'hi' ? 'MongoDB सेकेंडरी स्टोर से बहाल' : 'Restored from the MongoDB secondary store'}
+            >
+              <History className="w-3.5 h-3.5 shrink-0" />
+              <span>{language === 'hi' ? 'बातचीत बहाल' : 'Restored'}</span>
+            </div>
+          )}
+
+          <div className="hidden sm:flex items-center space-x-1.5 text-xs text-slate-500 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200">
+            <ShieldCheck className="w-4 h-4 text-teal-600 shrink-0" />
+            <span>{t.asst_disclaimer}</span>
+          </div>
         </div>
       </div>
 
