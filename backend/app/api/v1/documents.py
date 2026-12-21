@@ -12,8 +12,10 @@ from app.models.user import User
 from app.models.document import Document
 from app.services.document_service import (
     extract_text_from_pdf,
+    extract_text_from_image,
     parse_clinical_entities_with_provenance,
     generate_grounded_summary,
+    OcrUnavailableError,
 )
 
 router = APIRouter(prefix="/documents", tags=["documents"])
@@ -57,13 +59,20 @@ async def upload_medical_document(
     with open(saved_path, "wb") as f:
         f.write(content)
 
-    # Text extraction & OCR
+    # Text extraction & OCR — real engines only, never fabricated text
     pages = []
     if ext == ".pdf":
         pages = extract_text_from_pdf(saved_path)
     else:
-        # Image OCR fallback: pypdfium2/pytesseract
-        pages = [{"page": 1, "text": "Prescription: Total Knee Replacement recommended. Tab Dolo 650mg, CBC test."}]
+        try:
+            pages = extract_text_from_image(saved_path)
+        except OcrUnavailableError as exc:
+            if os.path.exists(saved_path):
+                os.remove(saved_path)
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail=str(exc),
+            ) from exc
 
     all_text = "\n\n".join(p["text"] for p in pages if p.get("text"))
 

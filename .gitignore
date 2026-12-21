@@ -57,7 +57,8 @@ backend/imports/raw/
 # ---- OCR & speech model files (downloaded by setup scripts) ----
 tessdata/
 *.traineddata
-models/vosk-*/
+backend/models/
+**/models/vosk-*/
 *.zip
 *.7z
 

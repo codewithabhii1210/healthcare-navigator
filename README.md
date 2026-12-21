@@ -30,10 +30,23 @@ Delivered as a responsive installable web app (React 19, TypeScript, Vite, Tailw
 
 ## Quick Start & Run Commands
 
+### ⚡ One-Click Start (Windows)
+```bat
+start.bat
+```
+Double-click `start.bat` (or run it from a terminal). It automatically:
+1. Checks Node.js and creates the Python `.venv` if missing
+2. Installs backend (`pip`) and frontend (`npm`) dependencies if missing
+3. Seeds the database on first run (real Bhopal OSM/tariff data + ML model)
+4. Starts the Backend on **http://localhost:8000** and the Frontend on **http://localhost:5173** in two windows
+5. Opens the app in your browser (Hindi is the default language)
+
 ### Prerequisites
 - Python 3.12 or 3.14
 - Node.js 22+ and npm 10+
 - Google Chrome (for Playwright e2e checks)
+- Optional — image OCR: [Tesseract-OCR](https://github.com/UB-Mannheim/tesseract/wiki) (`winget install UB-Mannheim.TesseractOCR`) + `python scripts/install_tesseract_langs.py` for Hindi data. Without it, image uploads fail honestly with a 503 (PDF upload always works; text is never faked).
+- Optional — offline voice fallback: `python scripts/download_vosk_models.py` (Hindi + Indian-English Vosk models, ~77 MB).
 
 ### 1. Environment Setup
 ```bash

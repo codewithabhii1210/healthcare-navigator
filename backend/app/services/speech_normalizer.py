@@ -17,41 +17,76 @@ ENGLISH_NUMBERS = {
     "hundred": 100, "thousand": 1000, "lakh": 100000, "lakhs": 100000, "crore": 10000000, "crores": 10000000,
 }
 
+# Romanized (Hinglish) spellings — what browser speech recognition often returns
+# when a rural user speaks Hindi in a Latin-script transliteration.
+HINGLISH_NUMBERS = {
+    "shunya": 0, "ek": 1, "do": 2, "teen": 3, "char": 4, "chaar": 4,
+    "paanch": 5, "panch": 5, "panchh": 5,
+    "chah": 6, "chhe": 6, "chheh": 6,
+    "saat": 7, "aath": 8, "nau": 9,
+    "das": 10, "gyarah": 11, "barah": 12, "terah": 13, "chaudah": 14,
+    "pandrah": 15, "solah": 16, "satrah": 17, "atharah": 18, "unnees": 19,
+    "bees": 20, "ikkees": 21, "baees": 22, "taees": 23, "chaubees": 24,
+    "pachees": 25, "chhabbees": 26, "sataees": 27, "atthaees": 28, "untees": 29,
+    "tees": 30, "chalees": 40, "pachas": 50, "saath": 60,
+    "sattar": 70, "assi": 80, "nabbe": 90,
+    "sau": 100, "hazaar": 1000, "hazar": 1000, "hazzar": 1000,
+    "lakh": 100000, "crore": 10000000,
+}
+
 
 def normalize_spoken_amount(transcript: str) -> Optional[int]:
     """
-    Parses spoken Hindi and English amounts into integer amounts.
+    Parses spoken Hindi, Hinglish (romanized) and English amounts into integer amounts.
     Examples:
       - 'तीस हज़ार रुपये' -> 30000
       - 'चौबीस हज़ार' -> 24000
+      - 'bees hazaar rupaye' -> 20000   (Hinglish)
+      - 'pachees hazaar' -> 25000       (Hinglish)
       - 'fifty thousand rupees' -> 50000
       - 'two lakh' -> 200000
       - '₹30,000' -> 30000
+      - '20k' -> 20000
+      - '2.5 lakh' -> 250000
     """
     if not transcript:
         return None
 
     cleaned = transcript.lower().strip()
-    # Remove currency words
-    cleaned = re.sub(r"(रुपये|रुपया|रुपए|rupees|rupee|inr|rs\.?|₹|,)", " ", cleaned).strip()
+    # Remove digit-grouping commas FIRST (30,000 -> 30000) so digits never split
+    cleaned = re.sub(r"(?<=\d),(?=\d)", "", cleaned)
+    # Remove currency words (Hindi, Hinglish and English spellings)
+    cleaned = re.sub(
+        r"(?:\b(?:rupaye|rupayee|rupaya|rupees|rupee|inr)\b|\brs\.?(?![a-z])|₹|रुपये|रुपया|रुपए|रुपइये)",
+        " ",
+        cleaned,
+    ).strip()
 
-    # Direct digit match
-    digit_match = re.search(r"\b(\d+)\b", cleaned)
-    if digit_match and len(cleaned.split()) == 1:
-        return int(digit_match.group(1))
+    # Compact shorthand: '20k' / '2.5k' -> '20000' / '2500'
+    cleaned = re.sub(
+        r"\b(\d+(?:\.\d+)?)\s*k\b",
+        lambda m: str(int(float(m.group(1)) * 1000)),
+        cleaned,
+    ).strip()
+
+    if not cleaned:
+        return None
+
+    # Direct digit match (pure numeric string like '30000')
+    if re.fullmatch(r"\d+", cleaned):
+        return int(cleaned)
 
     tokens = cleaned.split()
-    total = 0
-    current = 0
+    total = 0.0
+    current = 0.0
 
-    combined_dict = {**HINDI_NUMBERS, **ENGLISH_NUMBERS}
+    combined_dict = {**HINDI_NUMBERS, **ENGLISH_NUMBERS, **HINGLISH_NUMBERS}
 
     found_any = False
     for tok in tokens:
-        # Check if direct number token like "30" followed by "hazar"
-        if tok.isdigit():
-            val = int(tok)
-            current += val
+        # Plain number token like "30" or decimal "2.5"
+        if re.fullmatch(r"\d+(?:\.\d+)?", tok):
+            current += float(tok)
             found_any = True
             continue
 
@@ -64,12 +99,13 @@ def normalize_spoken_amount(transcript: str) -> Optional[int]:
                 current *= val
                 if val >= 1000:
                     total += current
-                    current = 0
+                    current = 0.0
             else:
                 current += val
 
     total += current
-    return total if found_any and total > 0 else None
+    result = int(total)
+    return result if found_any and result > 0 else None
 
 
 def normalize_identifier_with_leading_zeros(transcript: str) -> str:

@@ -81,16 +81,41 @@ async def transcribe_audio_file(
     language: str = Form("hi-IN"),
 ):
     """
-    Accepts raw audio file for local Vosk speech transcription.
-    Raw audio is discarded in-memory immediately after transcription. Transcripts are kept out of server logs.
+    Accepts a raw PCM WAV file for real local Vosk speech transcription.
+
+    Raw audio is discarded in-memory immediately after transcription. Transcripts
+    are kept out of server logs. When no Vosk model is installed this endpoint
+    returns an honest 503 — it NEVER returns a fabricated transcript.
     """
     content = await audio.read()
     if not content:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Empty audio file")
 
-    raw_transcript = "तीस हज़ार रुपये"
-    provider = "vosk-local"
+    from app.services.vosk_engine import get_model, transcribe_pcm_wav
 
+    model = get_model()
+    if model is None:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=(
+                "Local speech model (vosk-model-small-hi-0.22) is not installed on this "
+                "server. Run: python scripts/download_vosk_models.py — audio is never faked."
+            ),
+        )
+
+    try:
+        raw_transcript = transcribe_pcm_wav(content, model)
+    except ValueError as exc:
+        detail = {
+            "not_a_wav_file": "Unsupported audio format. Send a PCM WAV file (browsers: convert via Web Audio API).",
+            "not_16bit_pcm": "Unsupported audio encoding. 16-bit PCM WAV is required.",
+            "unsupported_sample_rate": "Unsupported sample rate. Use 16000 Hz (recommended).",
+            "unsupported_channels": "Unsupported channel count. Mono or stereo WAV is required.",
+            "audio_read_failed": "Could not read the audio stream.",
+        }.get(str(exc), "Could not transcribe the provided audio.")
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=detail) from exc
+
+    provider = "vosk-local"
     normalized = raw_transcript
     amount_rupees = None
 

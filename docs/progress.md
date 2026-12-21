@@ -230,6 +230,35 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and verified · `[!
 
 ---
 
+## Hardening round — full error sweep (2026-12-21)
+
+User reported "nothing works"; a line-by-line audit found and fixed:
+
+1. **Stale processes** — orphan `vite preview`/`dev` instances fought over :5173 and the
+   backend ran without `--reload`, so fixes never reached the running server. Orphans killed;
+   backend now runs with `--reload`; added one-click `start.bat` (auto-setup + both servers).
+2. **Voice amount parsing** — `normalize_spoken_amount` could not read romanized Hinglish
+   (`bees hazaar rupaye`) and grouping commas split digits (`₹30,000` → `30`, a latent bug).
+   Added `HINGLISH_NUMBERS`, `20k` / `2.5 lakh` shorthand, digit-safe comma handling.
+3. **Fabricated OCR text removed** — image uploads previously returned a hardcoded fake
+   prescription. `extract_text_from_image` now runs real Tesseract (`eng+hin`); a missing
+   engine returns an honest 503 instead of invented text.
+4. **Fabricated audio transcript removed** — `/speech/transcribe-audio` returned a hardcoded
+   `तीस हज़ार रुपये`. New `app/services/vosk_engine.py` transcribes PCM WAV for real;
+   honest 503 when no model is installed, honest 422 for non-WAV audio.
+5. **Vosk models installed** — `vosk-model-small-hi-0.22` + `vosk-model-small-en-in-0.4`
+   in `backend/models/` (gitignored) via `scripts/download_vosk_models.py`.
+6. **Tesseract installed** — `winget install UB-Mannheim.TesseractOCR` v5.4.0, and
+   `scripts/install_tesseract_langs.py` places `hin.traineddata` in `backend/tessdata/`
+   (project-local, no admin rights required).
+7. **Hindi prescription parsing** — entity parser now reads Hindi tests/medicines/follow-ups
+   (`सीबीसी` → CBC, `टैब डोलो 650mg`, `7 दिन बाद फॉलो-अप`) with page provenance.
+8. **Gitignore fix** — `models/vosk-*/` was root-anchored, so `backend/models/` (77 MB)
+   would have been committed; pattern corrected before push.
+
+Verification: `ruff` clean, `pytest` **57/57**, `tsc` + `vite build` clean,
+`scripts/audit_full_system.py` 9/9 with **0 console errors / 0 network failures**.
+
 ## Outstanding blockers
 
 1. ~~Remote repository not created~~ — **resolved 2026-12-20.** Empty public repo
@@ -238,4 +267,5 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and verified · `[!
 
 ## Notes
 
-- No application code written yet (per instruction).
+- Docker Compose remains unverified on this host (no Docker Desktop/admin); the native
+  venv + SQLite path and `start.bat` are the tested run paths.

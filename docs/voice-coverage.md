@@ -32,8 +32,9 @@ This inventory documents every input field across the **SwasthyaSahayak** applic
 1. **Primary Engine:** Browser Web Speech API (`SpeechRecognition` / `webkitSpeechRecognition`) supporting `hi-IN` and `en-IN`.
    - **Provider Transparency:** The UI displays `Browser Speech Recognition` and requests explicit user consent before activating the microphone.
 2. **Fallback Engine:** Self-hosted local **Vosk** engine (`vosk-model-small-hi-0.22` and `vosk-model-small-en-in-0.4`).
+   - **Both models are installed** in `backend/models/` via `scripts/download_vosk_models.py` and load lazily on the first `/speech/transcribe-audio` request.
    - Runs locally without sending audio to any third-party server.
-   - Activated automatically if Web Speech is denied, unsupported, or offline.
+   - The audio endpoint transcribes for real and returns an honest `503` when no model is present — it **never fabricates a transcript**.
 3. **Single-Field Mutex:** Only **one input field** may listen at any given moment. Tapping the microphone on another field immediately terminates the active listener and prevents late transcription results from bleeding into other fields.
 4. **Safety & Zero-Action Rule:** Speech transcription **NEVER** automatically submits forms, saves records, calls emergency numbers, grants consents, or books appointments. A human confirmation tap is always required.
 5. **Log Privacy:** Raw audio is processed in-memory and discarded immediately. Speech transcripts are omitted from server application logs to protect patient health confidentiality.
@@ -46,7 +47,9 @@ This inventory documents every input field across the **SwasthyaSahayak** applic
 |---|---|---|---|
 | Numeric amount normalization (`तीस हज़ार रुपये` $\to$ `30000`) | Automated Unit | **Verified** | `test_speech.py::test_amount_normalization_hindi` passing |
 | English amount normalization (`fifty thousand rupees` $\to$ `50000`) | Automated Unit | **Verified** | `test_speech.py::test_amount_normalization_english` passing |
+| Hinglish/romanized amount normalization (`bees hazaar rupaye` $\to$ `20000`, `20k` $\to$ `20000`, `₹30,000` $\to$ `30000`) | Automated Unit & API | **Verified** | `test_speech.py::test_amount_normalization_hinglish_romanized`, `test_amount_normalization_currency_formatting`, `test_speech_transcribe_endpoint_hinglish_amount` passing |
 | Leading zero preservation (`शून्य नौ आठ सात` $\to$ `0987`) | Automated Unit | **Verified** | `test_speech.py::test_leading_zero_preservation` passing |
+| Local Vosk audio transcription (real PCM WAV processed, empty result returned honestly for non-speech) | Automated API | **Verified** | `POST /api/v1/speech/transcribe-audio` returns `provider: vosk-local` with real engine output; invalid audio returns honest `422`; missing model returns honest `503` |
 | Password field mic exclusion | Automated Unit & UI | **Verified** | Password inputs completely omit voice control |
 | Single-field mutex (one field listens at a time) | Automated UI | **Verified** | Verified in `<VoiceField>` state manager |
 | Keyboard fallback on permission denial / offline | Automated UI | **Verified** | Verified with localized recovery message |
